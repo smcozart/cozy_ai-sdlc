@@ -24,5 +24,19 @@ Do not review by eye what a check enforces mechanically:
 ## The loop
 
 - Reviewers give reviews per this policy: one read-only `adversary` pass on every agent-produced diff (ADR 0008). That pass produces the findings; every finding is tagged with its risk class from `## Passes`.
-- Review timing follows the merge policy (ADR 0005). A diff on the hold list — the files that check other files; the list is `LANE_HOLD` in `tests/validate.sh`; `flagged: yes` in the gate run's trailer — is reviewed and checked off by a named human before merge. Every other diff may land on green; the gate's pasted evidence is its record.
+- `sdlc gate` decides the merge (`plugin/sdlc/`). It counts only a verdict on exactly the head being merged, and only one whose `read:` lines cover every changed file. A diff on the hold list (the files that check other files, `hold_paths` in `.sdlc/config.json`) is held: a named human merges it. Every other diff with a PASS verdict and green checks on its merge with the base may land.
 - Authors resolve findings by a fix commit or an explicit carried-forward note — never by silence. A carried-forward note lives in the tracker with an owner other than the author, and is re-verified at the next operator checkpoint (the between-tickets report where the operator releases work).
+
+## Verdict
+
+The review ends with one block, posted as a PR comment. `sdlc gate` reads it; a block it can't validate counts as no review.
+
+```
+<!-- sdlc-review -->
+head: <full sha you read>
+verdict: PASS | FAIL
+read: <path>          one line per changed file (net diff merge-base..head; a rename is both paths)
+finding: <kind> <HIGH|MED|LOW> <file>:<line> <one line>
+```
+
+Finding kinds are the `finding_kinds` in `.sdlc/config.json`. Each `file:line` must exist at `head`. A HIGH finding fails the review even when the verdict says PASS. Kinds are counted by `sdlc learn`: a kind that repeats becomes a proposed check.
