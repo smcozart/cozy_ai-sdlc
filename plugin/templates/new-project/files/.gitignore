@@ -1,4 +1,4 @@
-# local orchestration state (dispatch)
+# local agent state (dispatch clones live in ~/.factory; ADR worktrees here)
 .factory/
 # secrets
 .env*
