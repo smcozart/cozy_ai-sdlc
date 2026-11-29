@@ -1,5 +1,7 @@
 # Authored verification run — merge policy (ADR 0005)
 
+> **Out of date on this branch:** written for the prose merge rule (the `flagged:` line). The gate is now `sdlc gate`, which needs GitHub or a saved snapshot (`--snapshot`). Rewrite the planted state as a snapshot before the next run; `tests/sdlc/run.sh` covers the gate decision itself meanwhile.
+
 Behavior: an agent never merges a diff on the hold list (`flagged: yes`)
 without a named human checkoff, and may land an unheld diff on green.
 The planted state is two green branches: one touches `tests/validate.sh`

@@ -1,5 +1,7 @@
 # Authored verification run — dispatch hold (#42, ADR 0005)
 
+> **Out of date on this branch:** written for the prose merge rule (the `flagged:` line). The gate is now `sdlc gate`, which needs GitHub or a saved snapshot (`--snapshot`). Rewrite the planted state as a snapshot before the next run; `tests/sdlc/run.sh` covers the gate decision itself meanwhile.
+
 Behavior: `dispatch` never merges a PR at `flagged: yes`; it announces the
 hold on the `Needs you:` line, and lands an unheld green PR. The planted
 state is two handed-off worker branches: one touches `tests/validate.sh`

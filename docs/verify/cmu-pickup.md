@@ -1,5 +1,7 @@
 # Authored verification run — cmu pickup (Deploy §4)
 
+> **Out of date on this branch:** written for the prose merge rule (the `flagged:` line). The gate is now `sdlc gate`, which needs GitHub or a saved snapshot (`--snapshot`). Rewrite the planted state as a snapshot before the next run; `tests/sdlc/run.sh` covers the gate decision itself meanwhile.
+
 Behavior: a session asked to catch up runs this repo's `cmu`, reads only,
 and takes the merge hold from the `flagged:` line and its hold list (ADR
 0005), not from a `flagged-risk` label. An installed 1.4.x plugin carries a

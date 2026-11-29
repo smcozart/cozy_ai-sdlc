@@ -4,6 +4,33 @@ This is the standard process, extracted from how this repo actually runs. All ma
 running Claude Code or pi should follow it. Prerequisites: Matt Pocock skills installed
 (`mattpocock/skills`), `gh` CLI, and for parallel builds the `herdr` CLI.
 
+## How it works on one page
+
+The character, which every part below serves:
+1. One message in, and the work runs in parallel.
+2. A PR merges only on a review of exactly that PR, plus green checks on the PR merged into today's base.
+3. The files that check other files wait for a human.
+4. The record writes itself from git (`Issue:`, `Proof:` and `Review:` trailers).
+5. A repeated mistake becomes a proven check. Retiring a check is a human call.
+
+**Skill, script or human?**
+- A **script** when the right answer can be written down before it runs.
+- A **skill** when it needs judgment on words or intent.
+- The **human** when the step can't be undone, or it sets the goal.
+
+| Part | Kind | Does | Where |
+|---|---|---|---|
+| Intake | skill | message → approved issues with scope, Touches, Blocked-by | `intent-conversation` |
+| Worker | skill | one issue → a PR with a fail-first test | `dispatch` worker brief |
+| Loop | skill (script later) | ready issues → workers launched, watched, retired | `dispatch` Moves 1–4, 6, 7 |
+| Gate | script | open PRs → MERGE / REFUSE / HOLD, in queue order | `sdlc gate`, `.sdlc/config.json` |
+| Board | script | git + issues + PRs → landed, in flight, needs you, blocked | `sdlc board` (read by `cmu`) |
+| Learn | script | findings, CI fails, reverts → proposed checks, accepted only if fail-first and silent | `sdlc learn` |
+
+The gate, board and learn are tested against a held-out key (`tests/sdlc/`).
+The sections below are the detail. Where they disagree with the gate's
+output, the script wins.
+
 ## Pipeline (in order)
 
 ```
@@ -156,26 +183,21 @@ gate that moves work toward `ready-for-agent`.
    only" and "finish mapping first, then update once" are not moves; batch
    only when asked. The `intent-conversation` skill carries the mechanics.
 
-## Review lane — one adversary pass, one merge hold
+## Review lane — one adversary pass, one gate
 
 Formalized in ADR 0008 (it supersedes the tiered lanes of ADR 0003). Every
-PR takes the same path: a short `intent/<n>-<slug>/intent.md`, the gate run,
-and **one read-only adversary pass** (Deploy §1). There is no lighter review
-budget and no size or path tier: the tiers decided nothing (73 of 76 merged
-PRs here and 25 of 25 in cozystudio were the full lane).
+PR takes the same path: a short `intent/<n>-<slug>/intent.md`, one read-only
+adversary pass that ends in a verdict block (`REVIEW.md` `## Verdict`), and
+`sdlc gate`. There is no lighter review budget and no size or path tier.
 
-`tests/validate.sh --lane <range>` stays, for the **merge hold**. It prints
-two lines to paste beside the gate run at close: a `range:` line with the
-resolved shas, and **`flagged: yes|no`** — the one machine-readable source
-for the hold: `yes` when the range touches the hold list of ADR 0005 (the
-files that check other files; the list is `LANE_HOLD` in
-`tests/validate.sh`), so a human merges. It reads renames as delete + add,
-so moving a held file out of place is the delete it is. A range whose base
-is not the merge-base with the base branch is marked **PARTIAL** and is not
-valid for a close — the hold is always computed over the ticket's full
-range. An empty or unreadable range exits 2 (fix the range). The hold list
-is not the broader flagged-risk set in Deploy §4, which stays review
-guidance.
+The gate counts a verdict only when its `head:` is the PR's current head and
+its `read:` lines cover every changed file (renames read as delete + add). It
+merges the PR into today's base in a scratch clone and runs the required
+checks there, so two PRs that are green alone but break together are caught.
+A diff touching `hold_paths` in `.sdlc/config.json` (the files that check
+other files; it mirrors `LANE_HOLD` in `tests/validate.sh`, and
+`tests/sdlc/run.sh` keeps the two equal) is HOLD: a human merges.
+`tests/validate.sh --lane` still prints the `flagged:` line for that list.
 
 ## Build — agents execute against the tracker
 
@@ -257,28 +279,17 @@ Formalized in issue [#12](https://github.com/smcozart/cozy_ai-sdlc/issues/12).
 Deploy is what a diff owes before it merges — the same checklist at either
 seam: this repo's ticket close, or a consumer's PR.
 
-1. **The review loop.** Every diff is reviewed against
-   [`REVIEW.md`](../REVIEW.md) by one read-only `adversary` pass on every
-   agent-produced diff (Review lane; ADR 0008).
-   Findings are tagged by
-   risk class (Bugs / Security / Compliance) regardless of which pass
-   surfaced them; a finding is resolved by a fix commit or an explicit
-   carried-forward note in the tracker with an owner other than the author,
-   re-verified at the next operator checkpoint — never by silence. The
-   review thread (closing comment or PR) is the audit record.
-2. **The merge gate.** A close pastes, beside the Test gate's evidence:
-   (a) review findings resolved or carried with an owner; (b) the pasted
-   `tests/validate.sh [<range>]` run (Test §1); (c) the `range:` and
-   `flagged:` lines of the gate run's trailer and the adversary verdict; (d) the merge hold: at `flagged: yes`
-   a named human checkoff recorded in the thread (or a recorded operator
-   delegation) before merge; at `flagged: no` the agent may land on green
-   (table below; ADR 0005);
-   (e) UI tickets only: preview proof pasted — screenshot, recording, or
-   standing link (consumer obligation; this repo has no UI surface);
-   (f) branch-protection proof for tickets touching the merge path, others
-   mark "n/a — not a merge-path ticket".
-   Merge-path = a diff at `flagged: yes` (the hold list, ADR 0005);
-   everything else marks n/a.
+1. **The review loop.** One read-only `adversary` pass per head, against
+   [`REVIEW.md`](../REVIEW.md), ending in the verdict block. A finding is
+   resolved by a fix commit or a carried-forward note in the tracker with an
+   owner other than the author, never by silence.
+2. **The merge gate is `sdlc gate`.** MERGE needs a valid PASS on the head and
+   the required checks green on the PR merged into the base. REFUSE names
+   each reason, and HOLD names the hold path. CI must also pass on the head,
+   because it covers the other operating systems. The squash merge's body
+   ends with `Issue: #<n>`, `Proof: <checks>` and `Review: <8-char head>
+   PASS`: that is the record, and `sdlc board` reads it. UI tickets also
+   paste preview proof (a consumer obligation; this repo has no UI).
 3. **Branch protection is verified, not assumed.** Any merge-path close runs
    `gh api repos/{owner}/{repo}/branches/main/protection` and
    `gh api repos/{owner}/{repo}/rules/branches/main` and pastes both
@@ -294,7 +305,7 @@ seam: this repo's ticket close, or a consumer's PR.
 
    | Change class | Who merges |
    |---|---|
-   | Hold list — `flagged: yes` from `tests/validate.sh --lane`: the files that check other files; the list is `LANE_HOLD` in `tests/validate.sh` | A named human checkoff, recorded in the thread, after a green gate — or a recorded operator delegation. The PR carries the `flagged-risk` label |
+   | Hold list — `HOLD` from `sdlc gate` (`hold_paths` in `.sdlc/config.json`; `flagged: yes` from `tests/validate.sh --lane`): the files that check other files | A named human checkoff, recorded in the thread, after a green gate — or a recorded operator delegation. The PR carries the `flagged-risk` label |
    | Everything else, including AGENTS.md, README.md, ADRs, CONTEXT.md and the skills | Agent may land on green; the gate's pasted evidence is the record |
 
    The former flagged-risk set (suite-checked surfaces, `docs/agents/`,
