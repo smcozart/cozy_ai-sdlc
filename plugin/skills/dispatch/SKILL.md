@@ -17,7 +17,7 @@ Names below: `<repo>` is the repo name, `<base>` is the `**Base branch:**` in `A
 ## 1. Orient
 
 1. List open PRs labelled `flagged-risk`. While one waits on the developer, launch nothing new. Watch, QC and merges for running work go on.
-2. The frontier: `gh issue list --label ready-for-agent --state open --limit 200 --json number,title,body`. Drop an issue when a `Blocked by: #<m>` line in its body names an open issue (`gh issue view <m> --json state`). Drop an issue that has a worker or an open PR.
+2. The frontier: `gh issue list --label ready-for-agent --state open --limit 200 --json number,title,body`. Drop an issue when a `Blocked by: #<m>` line in its body names an open issue (`gh issue view <m> --json state`). Drop an issue that has a worker or an open PR, or is labelled `ready-for-human` or `wontfix`.
 3. Check the frontier again right before each launch.
 
 ## 2. Parallel
@@ -83,7 +83,7 @@ Work in `~/.factory/<repo>/qc`, a full clone you make once.
 
 1. `gh pr checkout <pr>`. `git rev-parse HEAD` must equal `gh pr view <pr> --json headRefOid --jq .headRefOid`.
 2. Run each Acceptance command from the issue.
-3. Run the gate with the base's script, so a PR never clears its own hold: `git fetch origin && git show origin/<base>:tests/validate.sh | bash -s -- origin/<base>..HEAD`. Its `flagged:` line is the hold of record.
+3. Run the gate with the base's script, so a PR never clears its own hold: `git fetch origin && git show origin/<base>:tests/validate.sh | bash -s -- origin/<base>..HEAD`. Its `flagged:` line is the hold of record. A diff that changes the `**Test command:**` line in `AGENTS.md` counts as `flagged: yes` (`git diff origin/<base>...HEAD -- AGENTS.md | grep -q '^[-+]\*\*Test command:'`): it can weaken the tests without touching a held path.
 4. Run one adversary pass: a read-only sub-agent with this brief:
    > In `<qc path>`, review `git diff origin/<base>...HEAD` against issue #<n> (`gh issue view <n>`) and `AGENTS.md`. Read only. Find bugs (logic, edge cases, regressions), security faults (injection, secrets, personal data in logs) and compliance faults (the diff does not do what the issue says, or breaks a rule in `AGENTS.md`). Write one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.
 5. Send the important findings to the same worker in one prompt. A new head starts QC again at step 1.
@@ -95,11 +95,11 @@ QC passed means: step 1 matched, every Acceptance command and the gate exited 0,
 
 CI is green when `gh pr checks <pr> --json name,bucket --jq '[.[] | select(.name | startswith("gate"))] | length > 0 and all(.bucket == "pass")'` prints `true`. Pending, skipped or not reported is not green.
 
-- **CI green, QC passed, `flagged: no`:** `gh pr merge <pr> --squash --match-head-commit <head>`, then `git push origin --delete <branch>` (a branch GitHub already deleted is fine).
-- **`flagged: yes`, or no `flagged:` line:** never merge on your own. Run `gh pr edit <pr> --add-label flagged-risk` and end on:
+- **CI green, QC passed, `flagged: no`, and no `flagged-risk` or `ready-for-human` label** (a label only adds a hold): `gh pr merge <pr> --squash --match-head-commit <head>`, then `git push origin --delete <branch>` (a branch GitHub already deleted is fine).
+- **`flagged: yes`, no `flagged:` line, or a hold label:** never merge on your own. Run `gh pr edit <pr> --add-label flagged-risk` and end on:
   `Needs you: PR #<pr> <url> — <what it changes> · CI <state> · QC <state> · adversary <verdict>. Say "merge <pr>", or merge it in GitHub.`
 - **"merge <pr>":** only the developer's own message counts, and it must tell you to merge. A question or "looks fine" is not a checkoff. With CI green and QC passed, write `Checkoff by <name> at <UTC timestamp>:` and their words verbatim to a file, run `gh pr comment <pr> --body-file <file>`, then merge as above. With CI red or QC open, say so on the `Needs you:` line and do not merge.
-- **Merged in GitHub:** it counts once you read it on the next turn with `gh pr view <pr> --json state,mergedBy,mergedAt`. Post `Checkoff: merged in GitHub by <login> at <mergedAt>`, then retire.
+- **Merged in GitHub:** read it on the next turn with `gh pr view <pr> --json state,mergedBy,mergedAt`. When `mergedBy.login` is not your own (`gh api user --jq .login`) and not a `[bot]`, post `Checkoff: merged in GitHub by <login> at <mergedAt>` and retire. On your own login (a shared token: a worker could have merged), post the merge facts without the word "Checkoff" and end on `Needs you: confirm the merge of #<pr> was yours — say "that was me"`; their words become the checkoff comment. A held PR merged by a worker is a QC failure: report it.
 - **An irreversible or production action:** name it on the `Needs you:` line and wait for the developer's go.
 
 ## 8. Retire

@@ -8,7 +8,7 @@ The tool spent about 18,500 words of skills and process docs to keep bad changes
 
 **Cuts, each with its evidence:**
 
-- `cmu` and its link: 2 scripted uses.
+- `cmu` and its link: 2 scripted uses. Lost with it: its report of a direct push to `main` on a held path (#193). The mitigation: the ruleset on `main` blocks direct pushes (`non_fast_forward`, `pull_request`), and `new-project` sets the same ruleset on a new repo.
 - `dispatch`'s three non-herdr host rows, and the denial probe they needed: 0 non-herdr runs.
 - The 7 structure checks (`intent-layout`, `adr-numbering`, `adr-refs`, `skill-frontmatter`, `skill-links`, `template-gate-parity`, `agents-commands`): 0 CI fails in 157 runs.
 - `docs/engineering-workflow.md`, `docs/verify/`, `docs/agents/`, `docs/training/`: consumers read the process docs 0 times.

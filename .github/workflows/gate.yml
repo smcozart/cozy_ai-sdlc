@@ -1,4 +1,5 @@
-# Required check (ADR 0005). Every OS: Windows runs Git Bash with core.autocrlf=true, as a developer's machine does.
+# Required check `gate` (ADR 0005): one job that passes only when the job on every OS passed.
+# Windows runs Git Bash with core.autocrlf=true, as a developer's machine does.
 name: gate
 on:
   pull_request:
@@ -12,7 +13,8 @@ concurrency:
   group: gate-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
-  gate:
+  os:
+    name: gate (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -35,3 +37,11 @@ jobs:
           fi
       - name: witness
         run: bash tests/validate.sh --witness
+  gate:
+    needs: os
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: every OS passed
+        run: '[ "${{ needs.os.result }}" = success ]'

@@ -14,7 +14,7 @@ This repo builds the `ai-sdlc` plugin. Its parts:
 
 ## Commands
 
-- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the tests: it scaffolds the template into a temp repo, commits, clones it, and runs that repo's gate and witness. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/main..HEAD`.
+- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the tests: it scaffolds the template into a temp repo, commits, clones it, and runs that repo's gate and witness. On a first commit it prints `range: none — first commit` and no `flagged:` line. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/main..HEAD`.
 - `bash tests/validate.sh --witness` runs the hold's fail-first rows.
 
 ## The hold

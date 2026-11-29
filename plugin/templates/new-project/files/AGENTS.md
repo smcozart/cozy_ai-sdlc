@@ -8,7 +8,7 @@ This repo runs the `ai-sdlc` loop. `intent-conversation` turns a request into an
 
 ## Commands
 
-- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the **Test command:**. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/{{BASE}}..HEAD`.
+- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the **Test command:**. On a first commit it prints `range: none — first commit` and no `flagged:` line. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/{{BASE}}..HEAD`.
 - `bash tests/validate.sh --witness` runs the hold's fail-first rows.
 - When the stack has tests, write the command in backticks on the **Test command:** line.
 
