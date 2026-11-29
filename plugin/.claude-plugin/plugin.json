@@ -1,9 +1,16 @@
 {
   "name": "ai-sdlc",
-  "description": "The standard engineering process: intent-first planning, GitHub-tracked tickets with blocking edges and triage labels, ADR-recorded decisions, proof-over-claim verification, and herdr-orchestrated parallel builds.",
-  "version": "1.10.0",
-  "author": { "name": "Sean Cozart" },
+  "description": "The AI SDLC for fast-moving projects, with clear records for AI and humans. No bad change and no quietly weakened check reaches main, and the developer is interrupted only when needed. Three parts: intent-conversation (request to approved issue), dispatch (herdr workers, QC, merge or hold), new-project (scaffolds the contract and the gate).",
+  "version": "2.0.0",
+  "author": {
+    "name": "Sean Cozart"
+  },
   "homepage": "https://github.com/smcozart/cozy_ai-sdlc",
   "repository": "https://github.com/smcozart/cozy_ai-sdlc",
-  "dependencies": [{ "name": "mattpocock-skills", "marketplace": "claude-plugins-official" }]
+  "dependencies": [
+    {
+      "name": "mattpocock-skills",
+      "marketplace": "claude-plugins-official"
+    }
+  ]
 }

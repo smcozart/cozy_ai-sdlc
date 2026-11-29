@@ -1,63 +1,24 @@
-# System Intent — The Harness
+# System intent: ai-sdlc
 
-**Status:** approved · **Origin:** issue [#2](https://github.com/smcozart/cozy_ai-sdlc/issues/2)
+**Status:** approved on #195, 2026-11-29.
 
-## Why this system exists
+ai-sdlc is the AI SDLC for fast-moving projects: simple and effective, with clear records for AI and humans of what was asked, decided and proved. Agents ship changes the developer did not watch. The tool exists so that no bad change and no quietly weakened check reaches `main`, and so that the developer is interrupted only when needed.
 
-Software teams increasingly delegate execution to AI agents, but the failure
-mode is not the agents — it is the missing scaffolding around them: intents
-nobody wrote down, decisions that died in chat, work "done" without proof.
-The Harness exists to make the human-governed loop the default: **humans
-instigate, direct, and govern; agents take the center of the loop.**
+## The parts
 
-## Enduring purpose
+- `intent-conversation`: a request becomes an approved issue; a decision becomes an ADR.
+- `dispatch`: one herdr worker per issue; QC; one adversary pass; merge or hold; retire.
+- `new-project`: scaffolds the template into a repo.
+- `tests/validate.sh`: the hold classifier and the repo's own tests.
+- The developer: merges held PRs and answers the `Needs you:` line.
 
-1. Every unit of work starts from a written intent (the "why") that a human
-   has approved — no intent, no work. For a `feature` or `bug`, the
-   developer's explicit request, saved verbatim with the intent's SHA, is that
-   approval; a `system-change` takes an explicit "go" (ADR 0004).
-2. The tracker (GitHub Issues) is the system of record: issue numbers join
-   humans, sessions, and machines; blocking edges and triage labels decide
-   flow.
-3. Proof replaces claim: closing work requires pasted verification output.
-4. Hard-to-reverse decisions are recorded as versioned ADRs in the same
-   commit as the change.
-5. The whole process is portable — it lives in the repo, not in any one tool,
-   so any agent harness can take the center of the loop.
+## Non-goals
 
-## What this system is not
-
-- Not a project-management framework for humans-only teams.
-- Not a replacement for engineering judgment — the contracts make judgment
-  auditable, they don't remove it.
-- Not tool-locked: Claude Code, pi, and Copilot are hosts, not the product.
-
-## Finish line for v1
-
-v1 is done when both hold:
-
-1. The six-stage loop has run end to end, from intent to a merged and proven
-   PR, on two real product repos: cozy_view (done: 19 tickets, 45 PRs from
-   2026-10-12 to 2026-10-16) and cozy_fit.
-2. During the cozy_fit run, the developer makes fewer corrections per session
-   than in the week of 2026-10-12 (9 in 5 sessions), as cozy_view measures.
+- A project-management framework for teams of humans only.
+- A board, a config file, or a check that no real defect asked for.
+- Portability across pi and Copilot: withdrawn. The loop runs on Claude Code and herdr.
 
 ## How the system changes
 
-Before and after v1, a change to the system gets in only when one of these
-holds:
-
-- cozy_view shows the deviation it fixes at least 5 times in at least 2
-  sessions;
-- a real run stalled on it (the session id is on the issue);
-- a check or a merge hold gives a wrong result (shown by a fail-first witness).
-
-Anything else goes on the one ledger issue, not into a new issue. A change
-that adds a skill, a gate check or a template file names what it replaces, or
-why nothing can be removed.
-
-## Alignment
-
-Every work-item intent (`intent/<issue-number>-<slug>/intent.md`) is checked
-against this document during Plan. An intent that conflicts with system
-intent either justifies an amendment to this file or gets rewritten.
+- A part returns only when a real consumer ticket shows the harm.
+- Tool PRs stay at no more than about 1 per 10 consumer PRs.

@@ -1,45 +1,35 @@
-# CozyHarness
+# ai-sdlc
 
-> **Start here:** say "catch me up" (`cmu`) for the live picture; the open
-> issues are the live frontier. Then `CONTEXT.md` for the
-> vocabulary, this file for the contracts, and `docs/training/onboarding-runbook.md`
-> for standing up a machine.
+This repo builds the `ai-sdlc` plugin. Its parts:
 
-## Agent skills
+- `intent-conversation` (`plugin/skills/`): a request becomes an issue whose body is the spec; the request is the approval; a decision becomes an ADR.
+- `dispatch` (`plugin/skills/`, herdr only): one worker per issue in its own clone; QC; one adversary pass; merge or hold; retire.
+- `new-project` (`plugin/skills/`, with `plugin/templates/new-project/scaffold.sh`): scaffolds `plugin/templates/new-project/files/` into a repo.
+- `tests/validate.sh`: the gate.
+- The developer merges held PRs and answers the `Needs you:` line.
 
-### Issue tracker
-
-Issues live in this repo's GitHub Issues, managed via `gh` CLI; the `gh` commands and blocking edges are in `docs/agents/issue-tracker.md`. The `ready-for-agent` label is in `docs/agents/triage-labels.md`; its contract (blockers resolved + acceptance criteria defined) is in `docs/engineering-workflow.md` (Non-negotiables).
-
-### Triage labels
-
-The five canonical triage-role labels, string-for-string (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `CONTEXT.md` at repo root (created lazily), ADRs in `docs/adr/`. See `docs/agents/domain.md`.
-
-### Spec & ticket overrides
-
-Canonical rule lives in `docs/engineering-workflow.md` (stage table); this section is a pointer to it so the two can't silently diverge.
-
-Overrides to the vendored skills: there is no `spec.md` and no `/to-spec` step — the work-item intent is the design record, and the issue body stays a brief that links to it (ADR 0008). `/to-tickets` does NOT apply `ready-for-agent`; the approval gate comes first.
-
-## Engineering workflow
-
-The standard process (planning → tickets → triage → implement → review → ADRs) is documented in `docs/engineering-workflow.md`. Read it before running any engineering skill. It is tool-agnostic: the same pipeline applies under pi, Claude Code, or any agent that can read this repo and run `gh`.
+`.claude/skills/` links to `plugin/skills/`. To try a working copy: `claude --plugin-dir plugin`.
 
 **Base branch:** `main`
 
 ## Commands
 
-- The **Base branch:** line above names the branch tickets start from and PR into (default main when the line is absent). The lane PARTIAL check measures a range against it (env `LANE_TARGET` overrides it); it fails closed: a line that names no branch, a base that resolves to no ref, or a range with no common history prints PARTIAL.
-- `tests/validate.sh [<range>]` — the Test gate. Healthy shape: one `ok: <name>` line per check below, then `N ok, 0 failed`, exit 0. Pass the ticket's range at close (e.g. `origin/main..HEAD`). Paste the run in the closing comment.
-- `tests/validate.sh --witness` — replays every check's fail-first witness; exit 0 only if every bad sha / mutation fails and every good sha passes.
-- `tests/validate.sh --lane [<range>]` — prints the `range:` line (resolved shas) and `flagged: yes|no` — yes when the range touches the merge hold list — the files that check other files; the list is `LANE_HOLD` in `tests/validate.sh` (ADR 0005) — so a human merges. There is one review lane: every PR gets one adversary pass (ADR 0008). The default gate run prints the same lines as a trailer over its range. A classifier, not a check name: exit 0 when the lines are printed, 2 when the range is empty or invalid (fix the range). Paste both lines beside the gate run at close; a PARTIAL range is not valid for a close.
-- `tests/validate.sh --list` — prints the check names, which must equal this list (verified by the agents-commands check):
-  - static: `intent-layout`, `adr-numbering`, `adr-refs`, `skill-frontmatter`, `skill-links`, `template-gate-parity`, `agents-commands`
+- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the tests: it scaffolds the template into a temp repo, commits, clones it, and runs that repo's gate and witness. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/main..HEAD`.
+- `bash tests/validate.sh --witness` runs the hold's fail-first rows.
 
-## Pi configuration
+## The hold
 
-Project agents, extensions, and prompts live under `.pi/`. The context footer shows the current repository, model, branch, and live context usage. The project subagent extension is available for scout, planner, reviewer, worker, and adversary work; use `agentScope: "project"` when dispatching it.
+`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. Never merge a held PR without the developer. Everything else merges on a green gate.
+
+The hold code (`# >>> hold` to `# <<< hold`) is the same, byte for byte, in `tests/validate.sh` and `plugin/templates/new-project/files/tests/validate.sh`. Change both in one commit.
+
+## Issues
+
+- The issue body is the spec. Its sections: **Problem**, **Outcome**, **Acceptance** (the commands that prove it), **Files** (the likely paths), and one `Blocked by: #<n>` line for each blocker.
+- Labels: `ready-for-agent` (approved; `dispatch` builds it) and `flagged-risk` (a held PR). Triage labels: `needs-triage`, `needs-info`, `ready-for-human`, `wontfix`. When a label is missing, run `gh label create <name>` and try again.
+- Decisions are ADRs: `docs/adr/NNNN-slug.md`.
+
+## Every session
+
+- Write the developer's words to a file and pass the file (`--body-file <file>`). Never put them on a command line.
+- Every turn that stops ends on one last line: `Needs you: <the one thing, and the words that unblock it>`, or `Needs you: nothing — <what runs, and when you report>`.

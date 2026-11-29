@@ -1,5 +1,7 @@
 # One review lane, and no spec.md
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #181 · **Status:** accepted (approved by the operator on #181,
 2026-11-17) · **Intent:** `intent/181-round2-gate-cuts/intent.md`;
 supersedes ADR 0001 and ADR 0003.
