@@ -88,7 +88,8 @@ comment and silently hide real work.
   plugin's canon or another repo's policy.
 - `git log --first-parent --since <anchor>` on the default branch and on any
   branch PRs merged into (after the fetch above). A first-parent commit that
-  is not a PR merge is a direct push.
+  is not a PR merge is a direct push; one touching a held path is listed
+  under **Needs you** as `direct push on a held path: <sha7>`.
 - New files under `docs/adr/` and their status-history lines.
 - New files under `handoffs/`.
 - Live workers, where the host shows them: `herdr agent list` if `herdr` is on
@@ -138,7 +139,9 @@ Next
   a hold and never adds one (ADR 0005):
   **merge held** — an open PR touching a held path, or awaiting a human
   gate (`ready-for-human`, review
-  requested, red CI). Also issues
+  requested, red CI); **direct push on a held path** — a direct push since
+  the anchor that touches a held path, as `direct push on a held path:
+  <sha7>`. Also issues
   labelled `needs-triage` or
   `needs-info`, or carrying no triage label at all (untriaged) (the
   canonical triage labels, `docs/agents/triage-labels.md` —
@@ -147,7 +150,8 @@ Next
   (`gh api repos/{owner}/{repo}/issues/<n>`, the same mechanism `dispatch`
   Move 1 uses); an idle worker with no `HANDOFF:` line. Say plainly "nothing
   waits on you" when this block is empty — do not pad it. **Nothing here is
-  ever dropped:** merge held lists every PR; each issue or worker class
+  ever dropped:** merge held lists every PR, and direct push on a held path
+  lists every push; each issue or worker class
   (untriaged, needs-triage, needs-info, blocked, idle workers) lists five and
   ends "+N more <class>".
 - **Next** — one to three lines in the loop's own vocabulary: approve a named
@@ -156,8 +160,8 @@ Next
   and nothing needs a decision.
 
 The twenty-line budget trims **Landed** and **In flight** only, oldest first;
-a trimmed block ends with "+N more". In **Needs you** merge held is never cut
-for length: it lists every PR. Issue and worker classes past five end in a
+a trimmed block ends with "+N more". In **Needs you** merge held and direct
+push on a held path are never cut for length: they list every item. Issue and worker classes past five end in a
 counted line.
 
 Every line cites what the tracker or git actually shows (an issue or PR

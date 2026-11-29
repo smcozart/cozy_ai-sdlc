@@ -28,6 +28,8 @@ pre-merge checkoff on every surface as a rubber stamp.
   named human checkoff recorded in the thread, or a recorded operator
   delegation. The tracker marks it with
   the `flagged-risk` label.
+- **Everything else:** lands on a green `gate` with the pasted merge-gate
+  proof as its record.
 - **Post-hoc review list (withdrawn on #193):** everything else,
   including `AGENTS.md`, the synced trio, ADRs, `CONTEXT.md` and the skills.
   It landed when the `gate` check was green and the merge-gate proof was
@@ -117,5 +119,5 @@ guidance, not a merge rule. One GitHub identity merges, so GitHub cannot
 enforce the hold; the orchestrator skills state it (`factory-orchestrator`
 here, and `dispatch` once its hold fix (#42) is adopted into `main`
 (#35)). Tighter control for production systems is a later operator decision
-under the prohibitions above. Deploy §2(d)/§4 in the synced trio, `REVIEW.md`,
+under the prohibition above. Deploy §2(d)/§4 in the synced trio, `REVIEW.md`,
 `CONTEXT.md` and `STATUS.md` changed in the same commit.
