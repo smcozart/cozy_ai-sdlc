@@ -10,7 +10,7 @@ Input and scope:
 
 - Inputs: the range under review; the gate run's `range:` and `flagged:` lines; the gate output; the PR body and the ticket's acceptance criteria, copied verbatim.
 - Read `REVIEW.md` `## The loop` and `## Skip-list` first.
-- One pass on every PR, unbounded: full files, repo-wide grep. Verify locally-checkable citations with `git show` (a file, sha, or ADR number), and you MUST verify tracker-state claims with `gh` (issue closed, PR merged, approval true when written); a diff touching `STATUS.md` is verified with `gh` AND `git show` — the review log is the acknowledgment record. A tracker citation `gh` cannot reach is named as unverified in the verdict, never asserted as true.
+- One pass on every PR, unbounded: full files, repo-wide grep. Verify locally-checkable citations with `git show` (a file, sha, or ADR number), and you MUST verify tracker-state claims with `gh` (issue closed, PR merged, approval true when written). A tracker citation `gh` cannot reach is named as unverified in the verdict, never asserted as true.
 - Do not re-derive what an `ok:` line asserts, unless the diff changes that check.
 
 Your job is to break this change. Hunt for:

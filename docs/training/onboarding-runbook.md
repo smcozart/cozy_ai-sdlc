@@ -4,7 +4,7 @@
 > open, and what needs you from the tracker and git. This runbook is how to
 > stand a machine up; `cmu` is where the process looks right now.
 
-> `STATUS.md` is the review log; `handoffs/` is archival session
+> `handoffs/` is archival session
 > context (repo-versioned), not a live source. The open issues list is
 > the live frontier.
 
