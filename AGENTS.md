@@ -27,7 +27,6 @@ The hold code (`# >>> hold` to `# <<< hold`) is the same, byte for byte, in `tes
 
 - The issue body is the spec. Its sections: **Problem**, **Outcome**, **Acceptance** (the commands that prove it), **Files** (the likely paths), and one `Blocked by: #<n>` line for each blocker.
 - Labels: `ready-for-agent` (approved; `dispatch` builds it) and `flagged-risk` (a held PR). Triage labels: `needs-triage`, `needs-info`, `ready-for-human`, `wontfix`. When a label is missing, run `gh label create <name>` and try again.
-- Decisions are ADRs: `docs/adr/NNNN-slug.md`.
 
 ## Every session
 
