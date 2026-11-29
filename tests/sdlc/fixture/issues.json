@@ -1,0 +1,438 @@
+[
+ {
+  "number": 201,
+  "title": "Verify README: link a read-only and a hold example",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 202,
+  "title": "Verify README: point at the dispatch-hold run log",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 203,
+  "title": "Verify README links a run-log page that does not exist",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": 202
+ },
+ {
+  "number": 204,
+  "title": "Release ai-sdlc 1.10.1",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 205,
+  "title": "ADR: the board is read-only and derived",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 206,
+  "title": "Add CODEOWNERS",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 207,
+  "title": "Reading notes for the gate",
+  "state": "open",
+  "blocked_by": [
+   201
+  ],
+  "corrects": null
+ },
+ {
+  "number": 208,
+  "title": "pi: a read-only boardkeeper agent",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 209,
+  "title": "CONTRIBUTING: the merge gate needs a verdict on the current head",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 210,
+  "title": "handoffs: archive the board session",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 211,
+  "title": "Agent docs: the board is a read model",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 212,
+  "title": "triage-labels doc: the board applies no label",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 213,
+  "title": "verify: retire the close-without-proof scenario",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 214,
+  "title": "pickup handoff: cut the archived tail",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 215,
+  "title": "bootstrap: report jq under optional tooling",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 216,
+  "title": "cmu: read the board first; the 1.10.1 notes said it already did",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": 204
+ },
+ {
+  "number": 217,
+  "title": "workflow doc: point at the one-script merge gate",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 218,
+  "title": "bootstrap: name and report jq",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 219,
+  "title": "validate.sh: say where the merge gate reads the hold list",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 220,
+  "title": "Move the pre-push hook to scripts/",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 221,
+  "title": "build-stage handoff: point at the board for live state",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 222,
+  "title": "scaffold: print the board after the copy",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 223,
+  "title": "bootstrap: print where jq is",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 224,
+  "title": "merge-policy scenario: name the three gate answers",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 225,
+  "title": "Verify README: the two new example links read as one sentence",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": 201
+ },
+ {
+  "number": 226,
+  "title": "Write the dispatch-hold run log page",
+  "state": "open",
+  "blocked_by": [
+   202
+  ],
+  "corrects": null
+ },
+ {
+  "number": 227,
+  "title": "validate.sh: read the hold list from config.json",
+  "state": "open",
+  "blocked_by": [
+   219
+  ],
+  "corrects": null
+ },
+ {
+  "number": 228,
+  "title": "handoffs index: drop rows for cut handoffs",
+  "state": "open",
+  "blocked_by": [
+   214,
+   201
+  ],
+  "corrects": null
+ },
+ {
+  "number": 229,
+  "title": "handoffs: delete the archived pickup handoff",
+  "state": "open",
+  "blocked_by": [
+   228
+  ],
+  "corrects": null
+ },
+ {
+  "number": 230,
+  "title": "Verify README: add a table of example shapes",
+  "state": "open",
+  "blocked_by": [
+   201
+  ],
+  "corrects": null
+ },
+ {
+  "number": 231,
+  "title": "docs/verify: one index page for the gate notes and the example shapes",
+  "state": "open",
+  "blocked_by": [
+   207,
+   230
+  ],
+  "corrects": null
+ },
+ {
+  "number": 232,
+  "title": "Board: print the ready list",
+  "state": "open",
+  "blocked_by": [
+   234
+  ],
+  "corrects": null
+ },
+ {
+  "number": 233,
+  "title": "Board: print the blocked list with reasons",
+  "state": "open",
+  "blocked_by": [
+   232
+  ],
+  "corrects": null
+ },
+ {
+  "number": 234,
+  "title": "Board: one shared loader for issues and links",
+  "state": "open",
+  "blocked_by": [
+   233
+  ],
+  "corrects": null
+ },
+ {
+  "number": 235,
+  "title": "docs/agents: a page for the board",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 236,
+  "title": "Link the board page from AGENTS.md",
+  "state": "open",
+  "blocked_by": [
+   235
+  ],
+  "corrects": null
+ },
+ {
+  "number": 237,
+  "title": "Verify README: point at the merge-queue scenario",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 238,
+  "title": "Verify README links a merge-queue page that does not exist",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": 237
+ },
+ {
+  "number": 239,
+  "title": "ADR: the merge queue is sequential",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 240,
+  "title": "README: the workflow line names the merge queue",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 241,
+  "title": "Deploy handoff: agree the wording for the queue note",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 242,
+  "title": "ADR: check acceptance is ordered",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 243,
+  "title": "design handoff: note the merge queue",
+  "state": "closed",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 244,
+  "title": "README: the workflow line names the merge gate",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 245,
+  "title": "CONTEXT: define the merge queue",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 246,
+  "title": "pi: rename the scout-and-plan prompt",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 247,
+  "title": "training: rename the onboarding runbook",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 248,
+  "title": "ADR: the gate runs the checks",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 249,
+  "title": "ADR: reviews list what they read",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 250,
+  "title": "bootstrap: say which setting the hooks line reports",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 251,
+  "title": "ADR: held PRs wait for Sean",
+  "state": "open",
+  "blocked_by": [],
+  "corrects": null
+ },
+ {
+  "number": 252,
+  "title": "Reviewer agent: verdict template lists the files read",
+  "state": "open",
+  "blocked_by": [
+   253
+  ],
+  "corrects": null
+ },
+ {
+  "number": 253,
+  "title": "Reviewer agent: list every file read",
+  "state": "open",
+  "blocked_by": [
+   252
+  ],
+  "corrects": null
+ },
+ {
+  "number": 254,
+  "title": "Board: one page that shows the ready list",
+  "state": "open",
+  "blocked_by": [
+   232
+  ],
+  "corrects": null
+ },
+ {
+  "number": 255,
+  "title": "Write the merge-queue scenario file",
+  "state": "open",
+  "blocked_by": [
+   237
+  ],
+  "corrects": null
+ },
+ {
+  "number": 256,
+  "title": "Release notes for 1.10.2",
+  "state": "open",
+  "blocked_by": [
+   204,
+   239
+  ],
+  "corrects": null
+ },
+ {
+  "number": 257,
+  "title": "REVIEW.md: cite the ADR on what a review reads",
+  "state": "open",
+  "blocked_by": [
+   249
+  ],
+  "corrects": null
+ }
+]

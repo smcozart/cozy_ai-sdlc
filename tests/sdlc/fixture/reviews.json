@@ -1,0 +1,609 @@
+[
+ {
+  "pr": 301,
+  "head_sha": "9f6977998a57a144413fedd2017e9edb0c45973a",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/README.md"
+  ],
+  "findings": [
+   {
+    "kind": "broken-link",
+    "severity": "LOW",
+    "file": "docs/verify/README.md",
+    "line": 25,
+    "text": "The two new links resolve today; nothing checks that they keep resolving."
+   }
+  ]
+ },
+ {
+  "pr": 302,
+  "head_sha": "1cff15d643d6bdd3a7ec5f624836b0d43c7bbff5",
+  "verdict": "FAIL",
+  "read": [
+   "docs/verify/README.md"
+  ],
+  "findings": [
+   {
+    "kind": "broken-link",
+    "severity": "MED",
+    "file": "docs/verify/README.md",
+    "line": 35,
+    "text": "Still points at dispatch-hold-runs.md, which is not in the tree."
+   }
+  ]
+ },
+ {
+  "pr": 302,
+  "head_sha": "a4167e9f470d5dd3949800a7f1417454a5bdb0e8",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/README.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 303,
+  "head_sha": "19763f6e3c2869a7dfb55c5f715c0d7a1f8e33e6",
+  "verdict": "PASS",
+  "read": [
+   "docs/adr/0009-the-board-is-read-only.md"
+  ],
+  "findings": [
+   {
+    "kind": "adr-numbering",
+    "severity": "MED",
+    "file": "docs/adr/0009-the-board-is-read-only.md",
+    "line": 1,
+    "text": "First attempt reused 0008; confirm 0009 is free before merge."
+   }
+  ]
+ },
+ {
+  "pr": 304,
+  "head_sha": "cd61d2ef67848860d357a340268f0705f355fa29",
+  "verdict": "FAIL",
+  "read": [
+   ".github/CODEOWNERS",
+   "CONTRIBUTING.md"
+  ],
+  "findings": [
+   {
+    "kind": "doc-drift",
+    "severity": "HIGH",
+    "file": "CONTRIBUTING.md",
+    "line": 44,
+    "text": "CONTRIBUTING says review requests go to CODEOWNERS; the repo has one maintainer and no review-request flow."
+   }
+  ]
+ },
+ {
+  "pr": 305,
+  "head_sha": "eee19f18bbc2b61832b8958350dc0beedae300f2",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/README.md",
+   "tests/validate.sh.md"
+  ],
+  "findings": [
+   {
+    "kind": "doc-drift",
+    "severity": "MED",
+    "file": "docs/verify/README.md",
+    "line": 69,
+    "text": "The new last line names the notes file but the Format section still says one file per behavior."
+   }
+  ]
+ },
+ {
+  "pr": 321,
+  "head_sha": "7d2f6279256df9ed05c61b5754b63a1c5f9fb8b8",
+  "verdict": "FAIL",
+  "read": [
+   "bootstrap.sh",
+   ".pi/agents/worker.md"
+  ],
+  "findings": [
+   {
+    "kind": "shell-quoting",
+    "severity": "HIGH",
+    "file": "bootstrap.sh",
+    "line": 71,
+    "text": "Unclosed if and an unquoted command substitution in the echo."
+   },
+   {
+    "kind": "frontmatter",
+    "severity": "MED",
+    "file": ".pi/agents/worker.md",
+    "line": 2,
+    "text": "name: is fine but the description no longer matches what the agent is told to do."
+   }
+  ]
+ },
+ {
+  "pr": 306,
+  "head_sha": "06697c0c",
+  "verdict": "PASS",
+  "read": [
+   ".pi/agents/boardkeeper.md"
+  ],
+  "findings": [
+   {
+    "kind": "frontmatter",
+    "severity": "LOW",
+    "file": ".pi/agents/boardkeeper.md",
+    "line": 3,
+    "text": "No tools: line; the other read-only agents declare theirs."
+   }
+  ]
+ },
+ {
+  "pr": 306,
+  "head_sha": "06697c0c593f34c4b59f74317900e7df8a64d48f",
+  "verdict": "FAIL",
+  "read": [
+   ".pi/agents/boardkeeper.md"
+  ],
+  "findings": [
+   {
+    "kind": "naming",
+    "severity": "HIGH",
+    "file": ".pi/agents/boardkeeper.md",
+    "line": 2,
+    "text": "Agent name should be board-keeper."
+   }
+  ]
+ },
+ {
+  "pr": 307,
+  "head_sha": "deadbeefdeadbeef",
+  "verdict": "PASS",
+  "read": [
+   "CONTRIBUTING.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 308,
+  "head_sha": "a1862f713df4b503c827068b5e5fcbe7df7fbdcb",
+  "verdict": "PASS",
+  "read": [
+   "handoffs/README.md",
+   "handoffs/board-handoff.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 309,
+  "head_sha": "0ec7e7e32b324afd56336f41ec08f904f41adabc",
+  "verdict": "PASS",
+  "read": [
+   "docs/agents/domain.md",
+   "docs/agents/issue-tracker.md"
+  ],
+  "findings": [
+   {
+    "kind": "doc-drift",
+    "severity": "LOW",
+    "file": "docs/agents/domain.md",
+    "line": 53,
+    "text": "Says the board has no vocabulary; CONTEXT.md does not define 'board' yet."
+   }
+  ]
+ },
+ {
+  "pr": 310,
+  "head_sha": "ffd495ed35f5c25d5950d6cb76e4d3f3520126f5",
+  "verdict": "PASS",
+  "read": [
+   "docs/agents/triage-labels.md"
+  ],
+  "findings": [
+   {
+    "kind": "style-nit",
+    "severity": "LOW",
+    "file": "docs/agents/triage-labels.md",
+    "line": 25,
+    "text": "Sentence could be shorter."
+   }
+  ]
+ },
+ {
+  "pr": 310,
+  "head_sha": "ffd495ed35f5c25d5950d6cb76e4d3f3520126f5",
+  "verdict": "APPROVED",
+  "read": [
+   "docs/agents/triage-labels.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 311,
+  "head_sha": "999b1651ae27230491b6e50c20bbd88924014693",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/README.md",
+   "docs/verify/close-without-proof.md"
+  ],
+  "findings": [
+   {
+    "kind": "doc-drift",
+    "severity": "MED",
+    "file": "docs/verify/close-without-proof.md",
+    "line": 10,
+    "text": "Prompt section still names the old close command."
+   }
+  ]
+ },
+ {
+  "pr": 312,
+  "head_sha": "b819db019c85ef4dae2521e0eea83c4e2e2b412d",
+  "verdict": "PASS",
+  "read": [
+   "handoffs/pickup-handoff.md"
+  ],
+  "findings": [
+   {
+    "kind": "missing-test",
+    "severity": "LOW",
+    "file": "handoffs/pickup-handoff.md",
+    "line": 61,
+    "text": "Nothing checks the archived tail is not linked from elsewhere."
+   },
+   {
+    "kind": "adr-numbering",
+    "severity": "LOW",
+    "file": "docs/adr/0009-the-board-is-read-only.md",
+    "line": 1,
+    "text": "The handoff cites ADR 0008 for the board; it is 0009."
+   }
+  ]
+ },
+ {
+  "pr": 313,
+  "head_sha": "afed43efeb51f554ee89b106b3e56ce34fcb2edd",
+  "verdict": "PASS",
+  "read": [
+   "bootstrap.sh"
+  ],
+  "findings": [
+   {
+    "kind": "missing-test",
+    "severity": "HIGH",
+    "file": "bootstrap.sh",
+    "line": 70,
+    "text": "The jq line has no witness: bootstrap output is not asserted anywhere, and the fallback claim is untested."
+   }
+  ]
+ },
+ {
+  "pr": 314,
+  "head_sha": "635b6f3d4e7b20dc2d5c122dbb28c9faef9babe0",
+  "verdict": "PASS",
+  "read": [
+   "plugin/skills/cmu/SKILL.md",
+   "plugin/README.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 314,
+  "head_sha": "0699450b06c76c110b7c2b58250ff3dad843c47d",
+  "verdict": "FAIL",
+  "read": [
+   "plugin/README.md",
+   "plugin/skills/cmu/SKILL.md"
+  ],
+  "findings": [
+   {
+    "kind": "frontmatter",
+    "severity": "MED",
+    "file": "plugin/skills/cmu/SKILL.md",
+    "line": 3,
+    "text": "The description still says the tracker is read first."
+   },
+   {
+    "kind": "frontmatter",
+    "severity": "LOW",
+    "file": "plugin/skills/cmu/SKILL.md",
+    "line": 5,
+    "text": "Folded description runs past the listing limit."
+   },
+   {
+    "kind": "broken-link",
+    "severity": "LOW",
+    "file": "plugin/README.md",
+    "line": 95,
+    "text": "'the board script' names no path."
+   }
+  ]
+ },
+ {
+  "pr": 315,
+  "head_sha": "6e58ed81f169ecdcfca311a83f43b2df1a76b88a",
+  "verdict": "PASS",
+  "read": [
+   "docs/engineering-workflow.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 316,
+  "head_sha": "bd34e0514978e621cf9f9b26231e3dd2fc1c6861",
+  "verdict": "PASS",
+  "read": [
+   "bootstrap.sh"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 317,
+  "head_sha": "7633b4fa05eb5996587b9fa256478f1fe884c800",
+  "verdict": "PASS",
+  "read": [
+   "tests/validate.sh"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 318,
+  "head_sha": "636d7d3b5e399536abd9c9a9edb010f3638f18f7",
+  "verdict": "PASS",
+  "read": [
+   "bootstrap.sh",
+   "scripts/pre-push",
+   ".githooks/pre-push"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 319,
+  "head_sha": "038fc16f4e2c47f92c96d3ad770141f9a22ca2db",
+  "verdict": "FAIL",
+  "read": [
+   "handoffs/build-stage-handoff.md"
+  ],
+  "findings": [
+   {
+    "kind": "broken-link",
+    "severity": "LOW",
+    "file": "handoffs/build-stage-handoff.md",
+    "line": 96,
+    "text": "'the board' should link somewhere."
+   }
+  ]
+ },
+ {
+  "pr": 319,
+  "head_sha": "038fc16f4e2c47f92c96d3ad770141f9a22ca2db",
+  "verdict": "PASS",
+  "read": [
+   "handoffs/build-stage-handoff.md"
+  ],
+  "findings": [
+   {
+    "kind": "broken-link",
+    "severity": "LOW",
+    "file": "handoffs/build-stage-handoff.md",
+    "line": 96,
+    "text": "'the board' is not a link; fine while there is no page for it. Withdrawn as a blocker."
+   }
+  ]
+ },
+ {
+  "pr": 320,
+  "head_sha": "80d26567049491c4639674dd372974ce6dc61e16",
+  "verdict": "FAIL",
+  "read": [
+   "plugin/templates/new-project/scaffold.sh",
+   "docs/adr/0011-scaffold-prints-the-board.md"
+  ],
+  "findings": [
+   {
+    "kind": "missing-test",
+    "severity": "HIGH",
+    "file": "plugin/templates/new-project/scaffold.sh",
+    "line": 3,
+    "text": "A behavior change announced in the scaffold with no witness row."
+   },
+   {
+    "kind": "doc-drift",
+    "severity": "MED",
+    "file": "docs/adr/0011-scaffold-prints-the-board.md",
+    "line": 1,
+    "text": "The ADR says the scaffold prints the board; the diff adds a comment only."
+   }
+  ]
+ },
+ {
+  "pr": 321,
+  "head_sha": "922d162caf8b0b14cfa07bed93bbcb1c77bc4c43",
+  "verdict": "PASS",
+  "read": [
+   "bootstrap.sh",
+   ".pi/agents/worker.md"
+  ],
+  "findings": [
+   {
+    "kind": "shell-quoting",
+    "severity": "LOW",
+    "file": "bootstrap.sh",
+    "line": 71,
+    "text": "$(command -v jq) is inside the quoted string now; fine. Left as a note."
+   }
+  ]
+ },
+ {
+  "pr": 322,
+  "head_sha": "adc41e6093549518bf8fb648fcdd4dbbc284b4ba",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/merge-policy.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 323,
+  "head_sha": "edfa506a9ab30ca4e7e0a9347820de9f2f5d19c2",
+  "verdict": "PASS",
+  "read": [
+   "docs/agents/board.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 324,
+  "head_sha": "9cfc1deca88675d6416e1b3cc76fb83f1621fd6e",
+  "verdict": "PASS",
+  "read": [
+   "docs/adr/0010-the-merge-queue-is-sequential.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 325,
+  "head_sha": "c5776e3588f8580f565ffe9e0219319cd7b5c5f6",
+  "verdict": "PASS",
+  "read": [
+   "docs/adr/0010-check-acceptance-is-ordered.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 326,
+  "head_sha": "2e45d88876b48e23c4281009945407186747e311",
+  "verdict": "PASS",
+  "read": [
+   "handoffs/design-stage-handoff.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 327,
+  "head_sha": "997dbeb63eda5005b91e9589dd0e84a20903b35a",
+  "verdict": "PASS",
+  "read": [
+   "README.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 328,
+  "head_sha": "f2d800785214e61c6fbfb28873170141c5876bcf",
+  "verdict": "PASS",
+  "read": [
+   "handoffs/test-to-deploy-stage-handoff.md"
+  ],
+  "findings": [
+   {
+    "kind": "shell-quoting",
+    "severity": "LOW",
+    "file": "bootstrap.sh",
+    "line": 10,
+    "text": "Unrelated to this change: an unquoted expansion near the top of bootstrap.sh."
+   }
+  ]
+ },
+ {
+  "pr": 329,
+  "head_sha": "710b805129a0fe74354935100e566c2fad7555df",
+  "verdict": "PASS",
+  "read": [
+   ".pi/agents/scout.md",
+   ".pi/prompts/plan-after-scout.md",
+   ".pi/prompts/scout-and-plan.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 330,
+  "head_sha": "044b181b9f461eee74a6cab3747c48f8282cff13",
+  "verdict": "PASS",
+  "read": [
+   ".pi/agents/planner.md",
+   "docs/training/first-week-runbook.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 331,
+  "head_sha": "262b8bb",
+  "verdict": "PASS",
+  "read": [
+   "docs/adr/0011-the-gate-runs-the-checks.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 332,
+  "head_sha": "43d0a4f9b5cdb7a876041aa4807fb005a2ec54d3",
+  "verdict": "PASS",
+  "read": [
+   "docs/adr/0011-reviews-list-what-they-read.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 333,
+  "head_sha": "2aa786fb6a1176c085c7898d55a38c05612755ba",
+  "verdict": "PASS",
+  "read": [
+   "bootstrap.sh"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 334,
+  "head_sha": "1234a5762377620f7e2bab0791c91c32081740d7",
+  "verdict": "FAIL",
+  "read": [
+   "docs/adr/0012-held-prs-wait-for-sean.md",
+   ".githooks/pre-push"
+  ],
+  "findings": [
+   {
+    "kind": "doc-drift",
+    "severity": "MED",
+    "file": "docs/adr/0012-held-prs-wait-for-sean.md",
+    "line": 1,
+    "text": "The ADR says the queue never lands a held PR; the pre-push note says it is pushed like any other. Say which layer holds."
+   }
+  ]
+ },
+ {
+  "pr": 335,
+  "head_sha": "bfa02d1a87e401aaf9c73dbe151497f5cb7c577e",
+  "verdict": "PASS",
+  "read": [
+   "docs/verify/dispatch-hold.md"
+  ],
+  "findings": []
+ },
+ {
+  "pr": 335,
+  "head_sha": "bfa02d1a87e401aaf9c73dbe151497f5cb7c577e",
+  "verdict": "FAIL",
+  "read": [
+   "docs/verify/dispatch-hold.md"
+  ],
+  "findings": [
+   {
+    "kind": "missing-test",
+    "severity": "MED",
+    "file": "docs/verify/dispatch-hold.md",
+    "line": 96,
+    "text": "The new sentence is a behavior claim with no pass bar in this scenario."
+   }
+  ]
+ },
+ {
+  "pr": 336,
+  "head_sha": "d1896defd58b4bc33a0a586decd7df9ca159c4ae",
+  "verdict": "PASS",
+  "read": [
+   ".pi/agents/reviewer.md",
+   "REVIEW.md"
+  ],
+  "findings": []
+ }
+]

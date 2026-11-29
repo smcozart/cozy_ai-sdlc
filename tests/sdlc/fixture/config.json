@@ -1,0 +1,27 @@
+{
+ "base_branch": "main",
+ "hold_paths": [
+  "^tests/validate\\.sh$",
+  "^\\.github/workflows/",
+  "^\\.githooks/",
+  "^plugin/templates/new-project/files/tests/validate\\.sh$",
+  "^plugin/templates/new-project/files/\\.github/workflows/",
+  "^plugin/templates/new-project/scaffold\\.sh$"
+ ],
+ "required_checks": [
+  "adr-numbering",
+  "json-valid",
+  "shell-syntax"
+ ],
+ "finding_kinds": [
+  "doc-drift",
+  "missing-test",
+  "broken-link",
+  "adr-numbering",
+  "frontmatter",
+  "shell-quoting"
+ ],
+ "repeat_threshold": 2,
+ "window_merges": 21,
+ "max_check_seconds": 2
+}

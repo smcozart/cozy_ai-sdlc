@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""sdlc: the three scripts of the method (CHANGE-PLAN.md parts 4-6). Read-only: nothing here pushes or merges.
+
+  sdlc gate [PR...]     MERGE / REFUSE / HOLD per open PR, and the order the queue would land them.
+                        With one PR: exit 0 MERGE, 1 REFUSE, 2 HOLD.
+  sdlc board            each issue's state, unrecorded base commits, lesson counts, check report, ready set.
+  sdlc learn [CHECK]    lesson counts and proposals; with CHECK, run acceptance on that candidate.
+  sdlc all OUT          every rule's output as JSON (what the test grades).
+
+  --snapshot DIR   read a saved snapshot (e.g. tests/sdlc/fixture) instead of GitHub; nothing is fetched.
+  --repo O/N       GitHub repo (default: this clone's origin).  --json  print JSON.
+"""
+import argparse, json, os, re, subprocess, sys, tempfile, shutil
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'engine'))
+from common import Fixture  # noqa: E402
+import gate, merge_queue, board, why, lessons, acceptance, check_report, schedule  # noqa: E402
+
+NEXT = {'NO_REVIEW': 'review this head', 'REVIEW_FAILED': 'fix the code', 'CHECKS_RED': 'fix or rebase',
+        'HOLD_PATH': 'Sean merges'}
+
+
+def root():
+    return subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def config(r):
+    """.sdlc/config.json, or for a repo without one, the defaults its own files imply."""
+    p = os.path.join(r, '.sdlc', 'config.json')
+    if os.path.exists(p):
+        return json.load(open(p))
+    read = lambda f: open(os.path.join(r, f)).read() if os.path.exists(os.path.join(r, f)) else ''
+    base = re.search(r'^\*\*Base branch:\*\*\s*`?([^`\s]+)', read('AGENTS.md'), re.M)
+    lane = re.search(r"^LANE_HOLD='\^\((.*)\)'$", read('tests/validate.sh'), re.M)
+    return {'base_branch': base[1] if base else 'main',
+            'hold_paths': ['^' + p for p in lane[1].split('|')] if lane else [],
+            'required_checks': ['validate'], 'check_commands': {'validate': 'bash tests/validate.sh'},
+            'ci_names': {'gate': 'validate'},
+            'finding_kinds': ['doc-drift', 'missing-test', 'broken-link', 'adr-numbering', 'frontmatter', 'shell-quoting'],
+            'repeat_threshold': 2, 'window_merges': 50, 'max_check_seconds': 60, 'max_parallel': 4}
+
+
+def open_fixture(a):
+    if a.snapshot:
+        return Fixture(a.snapshot), None
+    import snapshot
+    r = root()
+    cfg = config(r)
+    repo = a.repo or re.sub(r'(\.git)?$', '', subprocess.run(['git', '-C', r, 'remote', 'get-url', 'origin'],
+                            capture_output=True, text=True).stdout.strip()).split('github.com/')[-1].split('github.com:')[-1]
+    F = tempfile.mkdtemp(prefix='sdlc-snap-')
+    snapshot.take(repo, r, cfg, F)
+    return Fixture(F), F
+
+
+def everything(fx):
+    out = {'merge': gate.run(fx), 'queue': merge_queue.run(fx)}
+    out['board'], out['unrecorded'] = board.run(fx, out['merge'])
+    out.update(why=why.run(fx), lessons=lessons.run(fx), acceptance=acceptance.run(fx),
+               check_report=check_report.run(fx), schedule=schedule.run(fx, out['board']))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('cmd', choices=['gate', 'board', 'learn', 'all'])
+    ap.add_argument('args', nargs='*')
+    ap.add_argument('--snapshot'), ap.add_argument('--repo'), ap.add_argument('--json', action='store_true')
+    a = ap.parse_args()
+    fx, tmp = open_fixture(a)
+    try:
+        if a.cmd == 'all':
+            json.dump(everything(fx), open(a.args[0], 'w'), indent=1)
+            return 0
+        if a.cmd == 'gate':
+            want = {int(x) for x in a.args}
+            q = merge_queue.run(fx)
+            rows = {n: g for n, g in q['final'].items() if not want or int(n) in want}
+            if a.json:
+                print(json.dumps({'gate': rows, 'would_land': q['order']}, indent=1))
+            else:
+                for n, g in rows.items():
+                    print(f"#{n}: {g['decision']}" + ''.join(f"\n   {r}: {NEXT[r]}" for r in g['reasons']))
+                print('queue would land, in order:', ' '.join(f'#{n}' for n in q['order']) or 'nothing')
+            if len(want) == 1:
+                return {'MERGE': 0, 'REFUSE': 1, 'HOLD': 2}[next(iter(rows.values()))['decision']] if rows else 3
+            return 0
+        if a.cmd == 'board':
+            merge = gate.run(fx)
+            states, unrecorded = board.run(fx, merge)
+            out = {'board': states, 'unrecorded': unrecorded, 'schedule': schedule.run(fx, states),
+                   'lessons': lessons.run(fx), 'check_report': check_report.run(fx)}
+            if a.json:
+                print(json.dumps(out, indent=1))
+            else:
+                titles = {str(i['number']): i['title'] for i in fx.issues}
+                for state in ('needs-sean', 'being-fixed', 'ready-to-merge', 'stuck', 'blocked', 'ready',
+                              'landed-with-gap', 'landed'):
+                    ns = sorted((n for n, s in states.items() if s == state), key=int)
+                    if ns:
+                        print(f'{state} ({len(ns)})')
+                        for n in ns[:15]:
+                            extra = f"  <- {out['schedule']['blocked'][n]}" if n in out['schedule']['blocked'] else ''
+                            print(f'   #{n} {titles[n][:70]}{extra}')
+                        if len(ns) > 15:
+                            print(f'   ... {len(ns) - 15} more')
+                print(f"unrecorded base commits (no Issue trailer) in the last {fx.cfg['window_merges']}: {len(unrecorded)}")
+                print('why a line changed: git log -L<line>,+1:<file> --format="%h %s%n%(trailers:key=Issue,key=Review)"')
+                print('lessons:', out['lessons']['counts'] or 'none', '| proposals:', out['lessons']['proposals'] or 'none')
+                print('checks:', json.dumps(out['check_report']))
+            return 0
+        if a.cmd == 'learn':
+            if a.args:
+                fx.candidates = [c for c in fx.candidates if c['name'] in a.args]
+                print(json.dumps(acceptance.run(fx), indent=1))
+            else:
+                print(json.dumps(lessons.run(fx), indent=1))
+            return 0
+    finally:
+        fx.close()
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

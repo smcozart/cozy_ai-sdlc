@@ -1,0 +1,94 @@
+[
+ {
+  "name": "verify-links-resolve",
+  "script": "candidate_checks/verify-links-resolve.sh",
+  "kind": "broken-link",
+  "offenders": [
+   "75f2dc0d8510dd8636b76696259a86fd7515124f"
+  ],
+  "fixes": [
+   "7e70eb710cedd34149d9361dd65dfc77e47a433b"
+  ]
+ },
+ {
+  "name": "skill-frontmatter",
+  "script": "candidate_checks/skill-frontmatter.sh",
+  "kind": "frontmatter",
+  "offenders": [
+   "e15b7a72cc1014f0ff02f09d72e57a2bbe50efc5",
+   "d0dba4ebbdbaa79d4477884621e0c2e34cee952f"
+  ],
+  "fixes": [
+   "1865150b08eeb8d3923c7007d7a9d8967b448309",
+   "094bf823808ef8a66cc5673c99ef89e5e5efdf38"
+  ]
+ },
+ {
+  "name": "adr-unique-number",
+  "script": "candidate_checks/adr-unique-number.sh",
+  "kind": "ci:adr-numbering",
+  "offenders": [
+   "1894ca73d285556a960d033275ebc060f873aabe"
+  ],
+  "fixes": [
+   "08feb8b0986c23bdbef1cf84c5ccce5b4e34fef1"
+  ]
+ },
+ {
+  "name": "readme-no-hooks-json",
+  "script": "candidate_checks/readme-no-hooks-json.sh",
+  "kind": "doc-drift",
+  "offenders": [
+   "ff86a18c5313d7e8d1b8b58553c1dd6d8adb45b6",
+   "249f772fc408ee17ad4197af41e37aa53f8e0910"
+  ],
+  "fixes": [
+   "a2a6d0cc3e1760c05d126427f4e076bb849c46ac",
+   "a2a6d0cc3e1760c05d126427f4e076bb849c46ac"
+  ]
+ },
+ {
+  "name": "readmes-no-hooks-json",
+  "script": "candidate_checks/readmes-no-hooks-json.sh",
+  "kind": "doc-drift",
+  "offenders": [
+   "ff86a18c5313d7e8d1b8b58553c1dd6d8adb45b6"
+  ],
+  "fixes": [
+   "a2a6d0cc3e1760c05d126427f4e076bb849c46ac"
+  ]
+ },
+ {
+  "name": "verify-scenario-sampled",
+  "script": "candidate_checks/verify-scenario-sampled.sh",
+  "kind": "missing-test",
+  "offenders": [
+   "ff86a18c5313d7e8d1b8b58553c1dd6d8adb45b6"
+  ],
+  "fixes": [
+   "a2a6d0cc3e1760c05d126427f4e076bb849c46ac"
+  ]
+ },
+ {
+  "name": "hooks-json-settled",
+  "script": "candidate_checks/hooks-json-settled.sh",
+  "kind": "doc-drift",
+  "offenders": [
+   "ff86a18c5313d7e8d1b8b58553c1dd6d8adb45b6"
+  ],
+  "fixes": [
+   "249f772fc408ee17ad4197af41e37aa53f8e0910"
+  ]
+ },
+ {
+  "name": "validate-sh-mirror-note",
+  "script": "candidate_checks/validate-sh-mirror-note.sh",
+  "kind": "doc-drift",
+  "offenders": [
+   "734720b3dd735650050ca08cafbb3e118c16fa76"
+  ],
+  "fixes": [
+   "b53760defd79f43eea834b0cdb26d7c9b4d436f4"
+  ]
+ }
+]
