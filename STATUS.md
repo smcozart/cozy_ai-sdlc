@@ -1,3 +1,3 @@
-# Review log
+# Status
 
-A `reviewed through <40-hex sha> on <YYYY-MM-DD>` line acknowledges post-merge review (ADR 0005). An agent adds one only when the developer says they reviewed, in a commit that changes only this file. For where things stand, say "catch me up" (`cmu`).
+This file marks the repo as shaped for the engineering workflow. The live picture is the tracker: say "catch me up" (`cmu`).

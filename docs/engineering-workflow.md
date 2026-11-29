@@ -285,8 +285,8 @@ seam: this repo's ticket close, or a consumer's PR.
    results: the protection fields and rules, or the recorded absence.
    Today: `main` is protected (pull request required, no force-push, no
    deletion). The `gate` check is required; the merge hold list (ADR 0005)
-   is the only pre-merge human gate; everything else lands on green with
-   post-hoc review (#33; ADR 0005 fails closed). An
+   is the only pre-merge human gate; everything else lands on green
+   (#33; ADR 0005 fails closed). An
    authentication failure (401) is not evidence of absence — authenticate
    first. No online
    check joins `tests/validate.sh` (Test §5); this proof stays manual.
@@ -295,23 +295,14 @@ seam: this repo's ticket close, or a consumer's PR.
    | Change class | Who merges |
    |---|---|
    | Hold list — `flagged: yes` from `tests/validate.sh --lane`: the files that check other files; the list is `LANE_HOLD` in `tests/validate.sh` | A named human checkoff, recorded in the thread, after a green gate — or a recorded operator delegation. The PR carries the `flagged-risk` label |
-   | Everything else, including AGENTS.md, README.md, ADRs, CONTEXT.md and the skills | Agent may land on green; the gate's pasted evidence is the record; post-hoc review follows on review paths |
+   | Everything else, including AGENTS.md, README.md, ADRs, CONTEXT.md and the skills | Agent may land on green; the gate's pasted evidence is the record |
 
-   **Post-hoc review** (ADR 0005): a human reviews, after merge and against
-   `REVIEW.md`, every diff that landed on green on a **review path** — the
-   files that steer later agents: skills (`skills/`), `docs/adr/`, `docs/engineering-workflow.md`, `AGENTS.md`, `REVIEW.md` and `SYSTEM-INTENT.md`, each at any depth. `cmu` lists it as
-   "review owed". The developer says in chat that they reviewed; the agent
-   appends `reviewed through <40-hex sha> on <date>` to `STATUS.md` in a
-   commit that changes only that file (`intent-conversation` Move 5); a line added by any other commit acknowledges
-   nothing. It covers exactly the first-parent history of the base branch up
-   to that sha, never what merged while the line was in review. The behavior files in `docs/verify/` verify the agent side.
    The former flagged-risk set (suite-checked surfaces, `docs/agents/`,
    security/trust boundaries) is review guidance, not a hold. Auto-merge
    holds only while `gate` is a required check on `main`; otherwise every
    merge takes the pre-merge checkoff (§3). Hooks/CI/release gates and
    irreversible ops are always human-authorized. Only an operator decision,
-   recorded as an ADR 0005 amendment, adds a pre-merge checkoff or drops the
-   post-hoc review.
+   recorded as an ADR 0005 amendment, adds a pre-merge checkoff.
 
 ## Maintain — closing the loop
 

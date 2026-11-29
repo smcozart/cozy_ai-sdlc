@@ -1,7 +1,7 @@
 # {{NAME}}
 
 > **Start here:** say "catch me up" (`cmu`) for the live picture; the open
-> issues are the live frontier, and `STATUS.md` is the review log. Then `CONTEXT.md` for the
+> issues are the live frontier. Then `CONTEXT.md` for the
 > vocabulary, and this file for the contracts.
 
 This repo runs the six-stage loop of the `ai-sdlc` plugin
