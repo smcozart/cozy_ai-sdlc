@@ -5,14 +5,29 @@
   "^\\.github/workflows/",
   "^\\.githooks/",
   "^\\.sdlc/",
+  "^plugin/sdlc/",
+  "^tests/sdlc/",
   "^plugin/templates/new-project/files/tests/validate\\.sh$",
   "^plugin/templates/new-project/files/\\.github/workflows/",
   "^plugin/templates/new-project/scaffold\\.sh$"
  ],
- "required_checks": ["validate"],
- "check_commands": {"validate": "bash tests/validate.sh"},
- "ci_names": {"gate": "validate"},
- "finding_kinds": ["doc-drift", "missing-test", "broken-link", "adr-numbering", "frontmatter", "shell-quoting"],
+ "required_checks": [
+  "validate"
+ ],
+ "check_commands": {
+  "validate": "bash tests/validate.sh"
+ },
+ "ci_names": {
+  "gate": "validate"
+ },
+ "finding_kinds": [
+  "doc-drift",
+  "missing-test",
+  "broken-link",
+  "adr-numbering",
+  "frontmatter",
+  "shell-quoting"
+ ],
  "repeat_threshold": 2,
  "window_merges": 50,
  "max_check_seconds": 60,
