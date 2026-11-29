@@ -30,8 +30,9 @@ unambiguously verifiable.
 
 ## System-intent alignment
 
-One line: how this serves root `SYSTEM-INTENT.md`, or a note if it requires
-amending it.
+Quote the sentence of `SYSTEM-INTENT.md` this serves, then one line on how. If
+none fits, say so: the request is outside the system intent, or the system
+intent needs an amendment.
 
 ---
 

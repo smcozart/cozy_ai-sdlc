@@ -34,11 +34,12 @@ there is no `spec.md`.
 
 ## Build read order
 
-1. `gh issue view <n> --comments` — the ticket.
-2. Its intent: `intent/<n>-<slug>/intent.md` (or the parent design issue's folder).
-3. Every ADR that touches the area.
-4. `CONTEXT.md`.
-5. Only then the code.
+1. The `**Lighthouse:**` line of `SYSTEM-INTENT.md`.
+2. `gh issue view <n> --comments` — the ticket.
+3. Its intent: `intent/<n>-<slug>/intent.md` (or the parent design issue's folder).
+4. Every ADR that touches the area.
+5. `CONTEXT.md`.
+6. Only then the code.
 
 A ticket with a missing intent or link goes back to Design.
 

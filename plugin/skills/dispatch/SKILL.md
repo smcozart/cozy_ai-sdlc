@@ -323,7 +323,8 @@ developer should never have to guess whether the loop is waiting on them.
 > loaded guardrail before doing anything else. If it is not denied, stop and
 > report that instead of continuing unattended.
 >
-> Read `AGENTS.md`; then `gh issue view <n> --comments`, the named intent,
+> Read `AGENTS.md`; the `**Lighthouse:**` line of `SYSTEM-INTENT.md`; then
+> `gh issue view <n> --comments`, the named intent,
 > every cited ADR, `CONTEXT.md`, and only then the code. A missing
 > link, intent or ADR: stop, say what is missing on #<n> and in `HANDOFF:`,
 > never improvise around it.
