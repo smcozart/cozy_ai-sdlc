@@ -56,11 +56,13 @@ carries placeholder text.
 
 | Section | What you ask, only if the repo does not say |
 |---|---|
-| Why this system exists | "What problem does this solve, and for whom?" Write the answer as the first line of the section, one sentence: `**Lighthouse:** <system> exists so that <who> can <outcome>.` |
+| Why this system exists | "What problem does this solve, and for whom?" |
 | Users | "Who uses it day to day, and what are they trying to get done when they open it?" |
 | Enduring purpose | "As this grows and changes, what must always stay true about it?" |
 | Non-goals | "What should this never do, or never turn into? Include things people might ask for that belong somewhere else." |
 | How we know it is working | "A few months in, how would you know it's working?" |
+
+Whether you drafted it or asked for it, the first line of "Why this system exists" is always one sentence: `**Lighthouse:** <system> exists so that <who> can <outcome>.`
 
 Show the developer the lighthouse sentence alone and ask them to keep it or change it. Their answer is the approval: write the file with `**Status:** stated by <developer>, <date>`, and say in one line that it is written.
 
