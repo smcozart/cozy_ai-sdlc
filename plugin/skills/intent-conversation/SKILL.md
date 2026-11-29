@@ -52,25 +52,17 @@ a status, never end on a question the repo could have answered.
 Trigger: `SYSTEM-INTENT.md` is absent, or a section under it is empty or still
 carries placeholder text.
 
-The sections in this table are the questions.
-Ask them one at a time, in plain language, **only for the sections that are
-empty or placeholder**:
+**Draft first.** Read the README, `docs/adr/`, `CONTEXT.md` and this conversation. Where they answer a section, write it yourself. Ask only for what they leave open, one question at a time.
 
-| Section | What you ask |
+| Section | What you ask, only if the repo does not say |
 |---|---|
-| Why this system exists | "In a sentence or two, what is this app, and what problem does it solve for the business?" |
+| Why this system exists | "What problem does this solve, and for whom?" Write the answer as the first line of the section, one sentence: `**Lighthouse:** <system> exists so that <who> can <outcome>.` |
 | Users | "Who uses it day to day, and what are they trying to get done when they open it?" |
-| Surfaces | "What will people actually see and touch: screens, reports, an API, a scheduled job, data?" |
-| Enduring purpose | "As this app grows and changes, what should always stay true about it? For example, the totals always match the ledger, or only HR can ever see pay." |
-| Non-goals | "What should this app never do, or never turn into? Include things people might ask for that belong somewhere else." |
-| How we know it is working | "A few months in, how would you know it's working? What would you look at, or hear from the people using it?" |
+| Enduring purpose | "As this grows and changes, what must always stay true about it?" |
+| Non-goals | "What should this never do, or never turn into? Include things people might ask for that belong somewhere else." |
+| How we know it is working | "A few months in, how would you know it's working?" |
 
-Write their answers into `SYSTEM-INTENT.md` in their own words, one section per
-heading, with a `**Status:** stated by <developer>, <date>` line at the top.
-Then say in one line that it is written and what it says the app is for.
-
-Do not show the headings as a form, do not paste the template, and do not ask
-about a section the repo already answers.
+Show the developer the lighthouse sentence alone and ask them to keep it or change it. Their answer is the approval: write the file with `**Status:** stated by <developer>, <date>`, and say in one line that it is written.
 
 ---
 
