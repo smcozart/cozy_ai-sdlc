@@ -1,5 +1,7 @@
 # spec.md lives next to the intent, linked by issue number
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #3 · **Status:** accepted; Superseded by ADR 0008 (#181, 2026-11-17: no spec.md) · **Intent:** `intent/3-design-stage/intent.md`
 (spec contract: the template, deleted by ADR 0008)
 

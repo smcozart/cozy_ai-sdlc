@@ -1,34 +1,20 @@
-# Required check: blocks merge when red (#33; ADR 0005).
+# Required check `gate` (ADR 0005): one job that passes only when the job on every OS passed.
+# Windows runs Git Bash with core.autocrlf=true, as a developer's machine does.
 name: gate
 on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
   push:
-    branches: [main]  # #181: prove main after every merge
+    branches: [main]
 permissions:
   contents: read
 concurrency:
   group: gate-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 jobs:
-  gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # full history: the hold and the range check diff the range
-      - name: tests/validate.sh
-        run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            bash tests/validate.sh "origin/${{ github.base_ref }}..HEAD"
-          else
-            bash tests/validate.sh  # push to main: HEAD~1..HEAD, the merge
-          fi
-  # #159: the scaffolded project's gate on every OS. Mirrors new-project Move 3 (scaffold, add, commit) and its
-  # clone check; windows-latest runs Git Bash with core.autocrlf=true and no symlinks, as a developer's machine does.
-  template:
+  os:
+    name: gate (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -40,28 +26,22 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: scaffold, commit, clone
+        with:
+          fetch-depth: 0  # full history: the hold diffs the range
+      - name: tests/validate.sh
         run: |
-          p="$RUNNER_TEMP/p"; git init -q -b main "$p"; cd "$p"
-          bash "$GITHUB_WORKSPACE/plugin/templates/new-project/scaffold.sh" . --owner demo --name demo | tee "$RUNNER_TEMP/out"
-          git add -- $(sed -nE 's/^(wrote|appended): //p' "$RUNNER_TEMP/out")
-          ! grep -qx 'wrote: tests/validate.sh' "$RUNNER_TEMP/out" || git add --chmod=+x -- tests/validate.sh
-          git -c user.name=ci -c user.email=ci@localhost -c commit.gpgsign=false commit -qm scaffold
-          git clone -q "$p" "$RUNNER_TEMP/c"
-      - name: LF checkout, executable gate
-        working-directory: ${{ runner.temp }}/c
-        run: |
-          git config --get core.autocrlf || true
-          if git ls-files --eol | grep 'w/crlf'; then exit 1; fi   # `! pipeline` is ignored by bash -e: an if fails the step
-          [ "$(git ls-files -s tests/validate.sh | cut -c1-6)" = 100755 ]
-      - name: gate
-        working-directory: ${{ runner.temp }}/c
-        run: bash tests/validate.sh
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            bash tests/validate.sh "origin/${{ github.base_ref }}..HEAD"
+          else
+            bash tests/validate.sh  # push to main: HEAD~1..HEAD, the merge
+          fi
       - name: witness
-        working-directory: ${{ runner.temp }}/c
-        run: |
-          bash tests/validate.sh --witness | tee "$RUNNER_TEMP/w"
-          # the symlink row runs where the OS has symlinks; only Windows may skip it
-          row='app-tests @symlink under intent/'
-          if [ "$RUNNER_OS" = Windows ]; then grep -qE "^witness (ok|skipped): $row" "$RUNNER_TEMP/w"
-          else grep -q "^witness ok: $row" "$RUNNER_TEMP/w"; fi
+        run: bash tests/validate.sh --witness
+  gate:
+    needs: os
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: every OS passed
+        run: '[ "${{ needs.os.result }}" = success ]'

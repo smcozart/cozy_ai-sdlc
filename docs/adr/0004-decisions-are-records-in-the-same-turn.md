@@ -1,5 +1,7 @@
 # Decisions are records in the same turn, and intake never waits
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #41 · **Status:** accepted (approved by the operator on #41; amended on #169 and #171) ·
 **Intent:** arti-build issue #77 ("decisions become records"), narrowed by
 arti-build-plugin issue #82; first landed on branch `claude-harness`.

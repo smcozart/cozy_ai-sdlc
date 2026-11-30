@@ -1,5 +1,7 @@
 # CI is the proof of the suite; the local run moves off the developer's critical path
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #176 · **Status:** proposed; accepted by the operator's approval comment on #176 ·
 **Intent:** `intent/176-ci-proves-the-suite/intent.md`; replaces Orchestration
 rule 4 in `docs/engineering-workflow.md` ("Run acceptance criteria and the full

@@ -1,5 +1,7 @@
 # The advisory hooks are removed; enforcement stays in the gate and `.githooks/`
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #146 · **Status:** accepted (approved by the operator on #146) ·
 **Intent:** `intent/146-remove-duplicate-layers/intent.md`; reverses the
 advisory part of `intent/21-hooks-core/intent.md`.

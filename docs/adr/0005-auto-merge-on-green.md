@@ -1,5 +1,7 @@
 # Auto-merge on green; only the files that check other files hold
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #39 · **Status:** accepted (approved by the operator on #39,
 2026-10-02; hold list amended by the operator on #128, 2026-10-18,
 to add the consumer gate; amended on #132, 2026-10-18, to keep the

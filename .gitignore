@@ -2,7 +2,4 @@
 .env.*
 !.env.example
 .DS_Store
-__pycache__/
-.agents/skills/*
-!.agents/skills/ponytail/
 .factory/

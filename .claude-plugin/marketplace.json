@@ -1,13 +1,17 @@
 {
   "name": "cozycode",
-  "description": "Sean Cozart's AI SDLC plugin: the six-phase engineering loop.",
-  "owner": { "name": "Sean Cozart" },
-  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "description": "Sean Cozart's AI SDLC plugin for fast-moving projects.",
+  "owner": {
+    "name": "Sean Cozart"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ],
   "plugins": [
     {
       "name": "ai-sdlc",
       "source": "./plugin",
-      "description": "Six-phase AI-native SDLC: intent-first planning, GitHub-tracked tickets, ADRs, proof-over-claim verification."
+      "description": "The AI SDLC for fast-moving projects: three skills, one gate, one contract."
     }
   ]
 }

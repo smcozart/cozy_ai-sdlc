@@ -6,7 +6,7 @@
 # Substitutes {{OWNER}} {{NAME}} {{BASE}} {{PLUGIN_VERSION}} {{DATE}}; keeps each template's
 # executable bit; prints `wrote:`, `appended:` or `skip: <path>` per file. No GitHub, no commit.
 # AGENTS.md, CLAUDE.md and .gitignore go between start/end markers: appended to an existing file
-# that lacks the marker, skipped when it is there. The policy ADR takes the next free number.
+# that lacks the marker, skipped when it is there.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 usage() { echo "usage: $0 <target-dir> --owner <o> [--name <n>] [--base <branch>]" >&2; exit 2; }
@@ -40,10 +40,6 @@ find . -type f | sed 's|^\./||' | sort | while IFS= read -r f; do
   case $f in
     AGENTS.md|CLAUDE.md) c='<!-- engineering-workflow:%s -->' ;;
     .gitignore)          c='# engineering-workflow:%s' ;;
-    docs/adr/0001-adopt-engineering-workflow.md)
-      if ls "$target"/docs/adr/*-adopt-engineering-workflow.md >/dev/null 2>&1; then echo "skip: $f"; continue; fi
-      n=$(ls "$target/docs/adr" 2>/dev/null | sed -nE 's/^([0-9]+)-.*/\1/p' | sort -n | tail -1 || true)   # no docs/adr yet: 0001
-      d=docs/adr/$(printf %04d $((10#${n:-0} + 1)))-adopt-engineering-workflow.md ;;
   esac
   # -L: never write through a symlink (a dangling one is not -e and would land outside the target)
   if [ -L "$target/$d" ]; then echo "skip: $d"; continue; fi

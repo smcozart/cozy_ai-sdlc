@@ -1,5 +1,7 @@
 # Review effort follows a computed lane, and the lane is computed by the gate
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #40 · **Status:** accepted (approved on #39, the ADR 0005 package); Superseded by ADR 0008 (#181, 2026-11-17: one review lane; the `flagged:` line stays) · **Intent:** the arti-agent-platform retro `.factory/retro-scaffold-speed.md` (2026-09-15); first landed on branch `claude-harness`.
 
 The adversary pass was mandatory on every agent-produced diff, and the light

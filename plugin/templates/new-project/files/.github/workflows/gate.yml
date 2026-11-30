@@ -22,3 +22,5 @@ jobs:
           else
             bash tests/validate.sh
           fi
+      - name: witness
+        run: bash tests/validate.sh --witness

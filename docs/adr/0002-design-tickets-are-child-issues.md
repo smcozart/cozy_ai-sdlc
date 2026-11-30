@@ -1,5 +1,7 @@
 # Design tickets are child issues of the design issue, with native blocking edges
 
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+
 **Issue:** #3 · **Status:** accepted · **Intent:** `intent/3-design-stage/intent.md`
 (spec contract: `intent/TEMPLATE-spec.md`)
 
