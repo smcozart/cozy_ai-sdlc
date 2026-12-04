@@ -7,7 +7,7 @@
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE  # #45: a hook-exported GIT_DIR makes rev-parse return cwd (tests/), not the root
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
-LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/scaffold\.sh$)'
+LANE_HOLD='^(check$|scripts/rules\.py$|tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/files/check$|plugin/templates/new-project/files/scripts/rules\.py$|plugin/templates/new-project/scaffold\.sh$)'
 # >>> hold: byte-for-byte the same in tests/validate.sh and plugin/templates/new-project/files/tests/validate.sh
 # LANE_HOLD (above the block) lists the files that check other files. `flagged: yes` = a human merges.
 # Renames read as delete+add (--no-renames), so a move out of a held path is the delete it is. Paths are read
@@ -72,12 +72,12 @@ run_tests() {  # the new-project route on a temp repo: scaffold, add (gate execu
   gq() { git -c user.name=ci -c user.email=ci@localhost -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
   if git init -q "$p" && git -C "$p" symbolic-ref HEAD refs/heads/main \
      && out=$(cd "$p" && bash "$root/plugin/templates/new-project/scaffold.sh" . --owner demo --name demo) \
-     && (cd "$p" && git add -- $(sed -nE 's/^(wrote|appended): //p' <<<"$out") && git add --chmod=+x -- tests/validate.sh && gq commit -qm scaffold) \
+     && (cd "$p" && git add -- $(sed -nE 's/^(wrote|appended): //p' <<<"$out") && git add --chmod=+x -- tests/validate.sh check && gq commit -qm scaffold) \
      && git clone -q "$p" "$d/c"; then
     cd "$d/c"
     if git ls-files --eol | grep 'w/crlf'; then echo "tests: FAIL — a CRLF file in the scaffolded checkout"
-    elif [ "$(git ls-files -s tests/validate.sh | cut -c1-6)" != 100755 ]; then echo "tests: FAIL — the scaffolded gate is not executable"
-    elif bash tests/validate.sh && bash tests/validate.sh --witness; then echo "tests: ok — the scaffolded template's gate and witness pass"; rc=0
+    elif [ "$(git ls-files -s tests/validate.sh | cut -c1-6)" != 100755 ] || [ "$(git ls-files -s check | cut -c1-6)" != 100755 ]; then echo "tests: FAIL — the scaffolded gate or ./check is not executable"
+    elif ./check && bash tests/validate.sh --witness; then echo "tests: ok — the scaffolded template's ./check and witness pass"; rc=0
     else echo "tests: FAIL — the scaffolded template's gate"; fi
     cd "$root" || return 1
   else echo "tests: FAIL — cannot scaffold, commit and clone the template in $d"; fi

@@ -1,36 +1,27 @@
 # {{NAME}}
 
-This repo runs the `ai-sdlc` loop. `intent-conversation` turns a request into an approved issue. `dispatch` builds it, checks it and merges it. The developer merges what is held.
+This repo runs the `ai-sdlc` loop: `intent-conversation` turns a request into an approved issue, `dispatch` builds, checks and merges it, and the developer merges what is held.
 
 **Base branch:** `{{BASE}}`
 
 **Test command:** none yet
 
-## Commands
+**Done means `./check` passes.** Run it before you finish. If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar; add no extra review rounds or checks.
 
-- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the **Test command:**. On a first commit it prints `range: none — first commit` and no `flagged:` line. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/{{BASE}}..HEAD`.
-- `bash tests/validate.sh --witness` runs the hold's fail-first rows.
-- When the stack has tests, write the command in backticks on the **Test command:** line.
-
-## Rules
-
-A rule goes here only with the check that enforces it, and the check prints one line per failure that names the fix. When old code already breaks a new rule, list those spots in the check as known exceptions that may only shrink (a ratchet).
+## Rules, and what enforces each
 
 | Rule | Enforced by |
 |---|---|
-| The tests pass before a merge | the **Test command:**, run by `tests/validate.sh` in CI and in QC |
-| A change to a file that checks other files, or to the **Test command:**, waits for the developer | the `flagged:` line (`LANE_HOLD`) and `dispatch` QC |
+| Behavior works | the **Test command:** (a command in backticks), run by `./check` |
+| Project rules (add a row per rule) | `scripts/rules.py`, run by `./check`; old breaks go in its `RATCHET` count, which may only go down |
+| A change to `./check`, `scripts/rules.py`, `tests/validate.sh`, `.github/workflows/` or the **Test command:** waits for the developer | the `flagged:` line from `tests/validate.sh`; `dispatch` holds the PR |
 
-## The hold
-
-`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. Never merge a held PR without the developer. Everything else merges on a green gate.
+A rule goes in the table only with the check that enforces it.
 
 ## Issues
 
-- The issue body is the spec. Its sections: **Problem**, **Outcome**, **Acceptance** (the commands that prove it), **Files** (the likely paths), and one `Blocked by: #<n>` line for each blocker.
-- Labels: `ready-for-agent` (approved; `dispatch` builds it) and `flagged-risk` (a held PR). Triage labels: `needs-triage`, `needs-info`, `ready-for-human`, `wontfix`. When a label is missing, run `gh label create <name>` and try again.
+The issue body is the spec: **Problem**, **Outcome**, **Acceptance** (the commands that prove it), **Files** (likely paths), and a `Blocked by: #<n>` line per blocker. Labels: `ready-for-agent`, `flagged-risk`, `needs-triage`, `needs-info`, `ready-for-human`, `wontfix` (`gh label create <name>` when one is missing).
 
 ## Every session
 
-- Write the developer's words to a file and pass the file (`--body-file <file>`). Never put them on a command line.
-- Every turn that stops ends on one last line: `Needs you: <the one thing, and the words that unblock it>`, or `Needs you: nothing — <what runs, and when you report>`.
+Pass the developer's words as a file (`--body-file <file>`), never on a command line. A turn that stops ends on `Needs you: <the one thing>` or `Needs you: nothing — <what runs>`.

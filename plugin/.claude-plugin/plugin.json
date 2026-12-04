@@ -6,11 +6,5 @@
     "name": "Sean Cozart"
   },
   "homepage": "https://github.com/smcozart/cozy_ai-sdlc",
-  "repository": "https://github.com/smcozart/cozy_ai-sdlc",
-  "dependencies": [
-    {
-      "name": "mattpocock-skills",
-      "marketplace": "claude-plugins-official"
-    }
-  ]
+  "repository": "https://github.com/smcozart/cozy_ai-sdlc"
 }

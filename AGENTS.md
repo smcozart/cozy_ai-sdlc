@@ -5,35 +5,36 @@ This repo builds the `ai-sdlc` plugin. Its parts:
 - `intent-conversation` (`plugin/skills/`): a request becomes an issue whose body is the spec; the request is the approval; a decision becomes an ADR.
 - `dispatch` (`plugin/skills/`, herdr only): one worker per issue in its own clone; QC; an adversary pass on held or large diffs; merge or hold; retire.
 - `new-project` (`plugin/skills/`, with `plugin/templates/new-project/scaffold.sh`): scaffolds `plugin/templates/new-project/files/` into a repo.
-- `tests/validate.sh`: the gate.
+- `./check`: done means it passes. It runs the gate (`tests/validate.sh`) and the rules (`scripts/rules.py`).
 - The developer merges held PRs and answers the `Needs you:` line.
 
 `.claude/skills/` links to `plugin/skills/`. To try a working copy: `claude --plugin-dir plugin`.
 
 **Base branch:** `main`
 
-## Commands
+**Done means `./check` passes.** If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar; add no extra review rounds or checks.
 
-- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the tests: it scaffolds the template into a temp repo, commits, clones it, and runs that repo's gate and witness. On a first commit it prints `range: none — first commit` and no `flagged:` line. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/main..HEAD`.
-- `bash tests/validate.sh --witness` runs the hold's fail-first rows.
-
-## Rules
-
-A rule goes here only with the check that enforces it. Workers do not re-read prose rules; the gate and QC catch a break.
+## Rules, and what enforces each
 
 | Rule | Enforced by |
 |---|---|
-| The tests pass before a merge | `tests/validate.sh` in CI (the `gate` check) and in QC |
+| The tests pass | `tests/validate.sh`, run by `./check` in CI and in QC |
+| The hold block is the same, byte for byte, in both gates | `./check` R1 |
+| `./check` is the same in the repo and the template | `./check` R2 |
 | A change to a file that checks other files waits for the developer | the `flagged:` line (`LANE_HOLD`); `dispatch` holds the PR |
-| A held or large diff gets an adversary pass | `dispatch` QC step 4 |
 | Nothing is pushed straight to `main` | the ruleset on `main` |
-| The hold code is the same in both gates | no check yet: both files are in `LANE_HOLD`, so the developer sees every change |
+
+## Commands
+
+- `./check [<range>]` runs the gate and the rules; with no range it reads `origin/main..HEAD`.
+- `bash tests/validate.sh [<range>]` is the gate. It prints `range:` and `flagged: yes|no` for the range, then runs the tests: it scaffolds the template into a temp repo, commits, clones it, and runs that repo's gate and witness. On a first commit it prints `range: none — first commit` and no `flagged:` line. It exits 0 only when the tests pass, and 2 when the range cannot be read. For a PR, pass `origin/main..HEAD`.
+- `bash tests/validate.sh --witness` runs the hold's fail-first rows.
 
 ## The hold
 
 `flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. Never merge a held PR without the developer. Everything else merges on a green gate.
 
-The hold code (`# >>> hold` to `# <<< hold`) is the same, byte for byte, in `tests/validate.sh` and `plugin/templates/new-project/files/tests/validate.sh`. Change both in one commit.
+The hold code (`# >>> hold` to `# <<< hold`) is the same, byte for byte, in `tests/validate.sh` and `plugin/templates/new-project/files/tests/validate.sh` (R1). Change both in one commit.
 
 ## Issues
 

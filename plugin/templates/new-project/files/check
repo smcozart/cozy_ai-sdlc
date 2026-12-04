@@ -1,0 +1,18 @@
+#!/bin/sh
+# Done = `./check` passes. Exit 0 only on a clean pass: anything it cannot run or decide is a fail.
+#   ./check [<range>]   default range: <base>..HEAD (origin/<base> first), the base from AGENTS.md
+cd "$(dirname "$0")" || exit 2
+base=$(sed -nE 's/^\*\*Base branch:\*\* `([^`]+)`.*/\1/p' AGENTS.md 2>/dev/null | head -n 1)
+range=${1:-}
+if [ -z "$range" ] && [ -n "$base" ]; then
+  for b in "origin/$base" "$base"; do
+    if git rev-parse -q --verify "$b^{commit}" >/dev/null 2>&1 && [ "$(git rev-parse "$b")" != "$(git rev-parse HEAD)" ]; then
+      range="$b..HEAD"; break
+    fi
+  done
+fi
+command -v python3 >/dev/null 2>&1 || { echo "CHECK FAILED: python3 is not on PATH, so the rules cannot run. Fix: install python3."; exit 1; }
+if [ -n "$range" ]; then bash tests/validate.sh "$range"; else bash tests/validate.sh; fi \
+  || { echo "CHECK FAILED: tests/validate.sh (the lines above name it)"; exit 1; }
+python3 scripts/rules.py || { echo "CHECK FAILED: rules (each FAIL line names the fix)"; exit 1; }
+echo "CHECK PASSED"

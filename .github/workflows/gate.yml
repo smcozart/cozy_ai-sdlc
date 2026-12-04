@@ -28,12 +28,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # full history: the hold diffs the range
-      - name: tests/validate.sh
+      - name: ./check
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
-            bash tests/validate.sh "origin/${{ github.base_ref }}..HEAD"
+            ./check "origin/${{ github.base_ref }}..HEAD"
           else
-            bash tests/validate.sh  # push to main: HEAD~1..HEAD, the merge
+            ./check  # push to main: origin/main is HEAD, so the gate reads the merge commit
           fi
       - name: witness
         run: bash tests/validate.sh --witness

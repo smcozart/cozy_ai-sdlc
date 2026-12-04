@@ -34,12 +34,7 @@ git clone <url> ~/.factory/<repo>/workers/w<n> && cd ~/.factory/<repo>/workers/w
 git switch t<n>-<slug> 2>/dev/null || git switch -c t<n>-<slug> origin/<base>
 ```
 
-In the clone, install the plugins that its `.claude/settings.json` names, at project scope:
-
-- For each `extraKnownMarketplaces` entry: `claude plugin marketplace add <its source> --scope project` when this machine does not know it yet, then `claude plugin marketplace update <name>`.
-- For each `enabledPlugins` entry set to `true`: `claude plugin install <id> --scope project`.
-
-A failed install is a failed launch: start no worker, and report the failure.
+Workers start with no plugins: install none in the clone.
 
 Write the brief (step 4) to `~/.factory/<repo>/logs/w<n>-prompt.md` (`mkdir -p` the folder), then:
 
@@ -53,18 +48,15 @@ Accept the folder-trust prompt in the new pane only for a fresh clone of this re
 
 ## 4. Worker brief
 
-The brief is the issue plus three lines (the lean brief, benched in ADR 0010). Fill in and send:
+The brief is the issue and three lines (ADR 0010). Fill in and send, adding nothing:
 
-> Issue #<n> in <owner>/<repo>. You are its only worker: clone `~/.factory/<repo>/workers/w<n>`, branch `t<n>-<slug>`, base `<base>`, ORCH_PANE_ID=<ORCH>. Your pane is supervised: run in your normal permission mode, never a bypass mode. Your first message starts with `herdr pane: supervised`.
+> Issue #<n> in <owner>/<repo>, clone `~/.factory/<repo>/workers/w<n>`, branch `t<n>-<slug>`. Your pane is supervised: never use a bypass mode; your first message starts with `herdr pane: supervised`.
 >
-> <the issue title and body, from `gh issue view <n> --json title,body`><, then "Pre-answered: <decisions you already settled>" when there are any>
+> <the issue title and body, from `gh issue view <n> --json title,body`><, then "Pre-answered: <decisions you settled>" when there are any>
 >
-> Done = the issue's Acceptance commands and `bash tests/validate.sh origin/<base>..HEAD` pass. Commit on the current branch, push it, and open the PR to `<base>` with the body `Closes #<n>`. Never commit to `<base>`, merge or force-push. When `origin/<base>` moves, run `git merge origin/<base>` and the gate again.
->
-> End with one line, and send the same line with `herdr agent prompt <ORCH> "<line>"`:
-> `HANDOFF: #<n> | pr=<url or none> | check=pass or fail | <what changed, 10 words>`
+> Done = `./check` passes. Commit on the current branch, push it, and open the PR to `<base>` with the body `Closes #<n>`. Never merge. End with one line, and send it with `herdr agent prompt <ORCH> "<line>"`: `HANDOFF: #<n> | pr=<url or none> | check=pass or fail | <what changed, 10 words>`.
 
-Do not add steps to the brief. A rule the worker must follow belongs in `AGENTS.md`'s rules table with the check that enforces it, and the gate's exit code is the proof: QC and CI run it again.
+A rule the worker must follow goes in `AGENTS.md`'s rules table with the check that enforces it, not in the brief. `./check`'s exit code is the proof: QC and CI run it again.
 
 ## 5. Watch
 
@@ -77,14 +69,14 @@ Do not add steps to the brief. A rule the worker must follow belongs in `AGENTS.
 Work in `~/.factory/<repo>/qc`, a full clone you make once.
 
 1. `gh pr checkout <pr>`. `git rev-parse HEAD` must equal `gh pr view <pr> --json headRefOid --jq .headRefOid`.
-2. Run each Acceptance command from the issue.
+2. Run `./check origin/<base>..HEAD` and each Acceptance command from the issue.
 3. Run the gate with the base's script, so a PR never clears its own hold: `git fetch origin && git show origin/<base>:tests/validate.sh | bash -s -- origin/<base>..HEAD`. Its `flagged:` line is the hold of record. A diff that changes the `**Test command:**` line in `AGENTS.md` counts as `flagged: yes` (`git diff origin/<base>...HEAD -- AGENTS.md | grep -q '^[-+]\*\*Test command:'`): it can weaken the tests without touching a held path.
 4. Run the adversary pass only when the gate printed `flagged: yes` or no `flagged:` line (or step 3 counted it as flagged), or the diff is over 300 changed lines (`git diff --shortstat origin/<base>...HEAD`, insertions plus deletions), unless the developer sets another cap. Otherwise the verdict is `skipped`. The pass is a read-only sub-agent with this brief:
    > In `<qc path>`, review `git diff origin/<base>...HEAD` against issue #<n> (`gh issue view <n>`) and `AGENTS.md`. Read only. Find bugs (logic, edge cases, regressions), security faults (injection, secrets, personal data in logs) and compliance faults (the diff does not do what the issue says, or breaks a rule in `AGENTS.md`). Write one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.
 5. Send the important findings to the same worker in one prompt. A new head starts QC again at step 1.
 6. Right before the merge: `git fetch origin && git merge-base --is-ancestor origin/<base> <head>`. When it fails, the worker runs `git merge origin/<base>` and pushes, and QC runs again.
 
-QC passed means: step 1 matched, every Acceptance command and the gate exited 0, and the verdict is `pass` or `skipped`.
+QC passed means: step 1 matched, `./check`, every Acceptance command and the gate exited 0, and the verdict is `pass` or `skipped`.
 
 ## 7. Merge
 
