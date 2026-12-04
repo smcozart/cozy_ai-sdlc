@@ -3,7 +3,7 @@
 The AI SDLC for fast-moving projects, with clear records for AI and humans.
 
 - `skills/intent-conversation`: a request becomes an approved issue; a decision becomes an ADR.
-- `skills/dispatch`: one herdr worker per issue; QC; one adversary pass; merge or hold.
+- `skills/dispatch`: one herdr worker per issue; QC; an adversary pass on held or large diffs; merge or hold.
 - `skills/new-project` and `templates/new-project/`: scaffold `AGENTS.md`, `CLAUDE.md`, `SYSTEM-INTENT.md`, `tests/validate.sh`, the `gate` workflow, `.gitignore` and `.gitattributes` into a repo.
 
 ## Install

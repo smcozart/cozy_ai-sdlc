@@ -1,7 +1,7 @@
 {
   "name": "ai-sdlc",
   "description": "The AI SDLC for fast-moving projects, with clear records for AI and humans. No bad change and no quietly weakened check reaches main, and the developer is interrupted only when needed. Three parts: intent-conversation (request to approved issue), dispatch (herdr workers, QC, merge or hold), new-project (scaffolds the contract and the gate).",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": {
     "name": "Sean Cozart"
   },

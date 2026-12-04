@@ -12,6 +12,15 @@ This repo runs the `ai-sdlc` loop. `intent-conversation` turns a request into an
 - `bash tests/validate.sh --witness` runs the hold's fail-first rows.
 - When the stack has tests, write the command in backticks on the **Test command:** line.
 
+## Rules
+
+A rule goes here only with the check that enforces it, and the check prints one line per failure that names the fix. When old code already breaks a new rule, list those spots in the check as known exceptions that may only shrink (a ratchet).
+
+| Rule | Enforced by |
+|---|---|
+| The tests pass before a merge | the **Test command:**, run by `tests/validate.sh` in CI and in QC |
+| A change to a file that checks other files, or to the **Test command:**, waits for the developer | the `flagged:` line (`LANE_HOLD`) and `dispatch` QC |
+
 ## The hold
 
 `flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. Never merge a held PR without the developer. Everything else merges on a green gate.
