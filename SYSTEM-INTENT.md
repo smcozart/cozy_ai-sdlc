@@ -7,7 +7,7 @@ ai-sdlc is the AI SDLC for fast-moving projects: simple and effective, with clea
 ## The parts
 
 - `intent-conversation`: a request becomes an approved issue; a decision becomes an ADR.
-- `dispatch`: one herdr worker per issue; QC; one adversary pass; merge or hold; retire.
+- `dispatch`: one herdr worker per issue; QC; an adversary pass on held or large diffs; merge or hold; retire.
 - `new-project`: scaffolds the template into a repo.
 - `tests/validate.sh`: the hold classifier and the repo's own tests.
 - The developer: merges held PRs and answers the `Needs you:` line.
