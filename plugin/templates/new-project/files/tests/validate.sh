@@ -7,7 +7,7 @@
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE  # a hook-exported GIT_DIR makes rev-parse return cwd (tests/), not the root
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
-LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/)'
+LANE_HOLD='^(check$|scripts/rules\.py$|tests/validate\.sh$|\.github/workflows/|\.githooks/)'
 # >>> hold: byte-for-byte the same in tests/validate.sh and plugin/templates/new-project/files/tests/validate.sh
 # LANE_HOLD (above the block) lists the files that check other files. `flagged: yes` = a human merges.
 # Renames read as delete+add (--no-renames), so a move out of a held path is the delete it is. Paths are read
