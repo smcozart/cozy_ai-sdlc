@@ -3,7 +3,7 @@
 This repo builds the `ai-sdlc` plugin. Its parts:
 
 - `intent-conversation` (`plugin/skills/`): a request becomes an issue whose body is the spec; the request is the approval; a decision becomes an ADR.
-- `dispatch` (`plugin/skills/`, herdr only): one worker per issue in its own clone; QC; an adversary pass on held or large diffs; merge or hold; retire.
+- `dispatch` (`plugin/skills/`, herdr only): one worker per issue in its own clone; QC; an adversary pass on every PR; merge or hold; retire; a repeated finding becomes a check.
 - `new-project` (`plugin/skills/`, with `plugin/templates/new-project/scaffold.sh`): scaffolds `plugin/templates/new-project/files/` into a repo.
 - `./check`: done means it passes. It runs the gate (`tests/validate.sh`) and the rules (`scripts/rules.py`).
 - The developer merges held PRs and answers the `Needs you:` line.
