@@ -6,7 +6,7 @@ This repo runs the `ai-sdlc` loop: `intent-conversation` turns a request into an
 
 **Test command:** none yet
 
-**Done means `./check` passes.** Run it before you finish. If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar; add no extra review rounds or checks.
+**Done means `./check` passes.** Run it before you finish. If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar: a worker adds no checks or review rounds of its own (`dispatch` QC runs the review).
 
 ## Rules, and what enforces each
 

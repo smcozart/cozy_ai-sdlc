@@ -12,7 +12,7 @@ This repo builds the `ai-sdlc` plugin. Its parts:
 
 **Base branch:** `main`
 
-**Done means `./check` passes.** If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar; add no extra review rounds or checks.
+**Done means `./check` passes.** If it can't run, or you can't tell whether it passed, you're not done: inconclusive is not a pass. The issue's acceptance bar is the whole bar: a worker adds no checks or review rounds of its own (`dispatch` QC runs the review).
 
 ## Rules, and what enforces each
 
