@@ -85,11 +85,11 @@ Work in `~/.factory/<repo>/qc`, a full clone you make once.
 2. Run each Acceptance command from the issue.
 3. Run the gate with the base's script, so a PR never clears its own hold: `git fetch origin && git show origin/<base>:tests/validate.sh | bash -s -- origin/<base>..HEAD`. Its `flagged:` line is the hold of record. A diff that changes the `**Test command:**` line in `AGENTS.md` counts as `flagged: yes` (`git diff origin/<base>...HEAD -- AGENTS.md | grep -q '^[-+]\*\*Test command:'`): it can weaken the tests without touching a held path.
 4. Run one adversary pass: a read-only sub-agent with this brief:
-   > In `<qc path>`, review `git diff origin/<base>...HEAD` against issue #<n> (`gh issue view <n>`) and `AGENTS.md`. Read only. Find bugs (logic, edge cases, regressions), security faults (injection, secrets, personal data in logs) and compliance faults (the diff does not do what the issue says, or breaks a rule in `AGENTS.md`). Write one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.
-5. Send the important findings to the same worker in one prompt. A new head starts QC again at step 1.
+   > In `<qc path>`, review `git diff origin/<base>...HEAD` against issue #<n> (`gh issue view <n>`) and `AGENTS.md`. Read only: put any repro in a folder from `mktemp -d`. Find bugs (logic, edge cases, regressions), security faults (injection, secrets, personal data in logs) and compliance faults (the diff does not do what the issue says, or breaks a rule in `AGENTS.md`). A finding is `important` only when the diff does not do what the issue asks, or when a command you ran shows a regression against `origin/<base>`: give that command and its output under the finding. Everything else is `nit`. Write one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.
+5. Send the important findings, with their commands, to the same worker in one prompt: `Fix each finding and keep its repro as a test that fails before your fix.` On the new head, rerun steps 1-3 and each finding's command, with no second adversary pass (ADR 0010). A command that still shows the failure goes back once more; after that, the finding goes on the `Needs you:` line.
 6. Right before the merge: `git fetch origin && git merge-base --is-ancestor origin/<base> <head>`. When it fails, the worker runs `git merge origin/<base>` and pushes, and QC runs again.
 
-QC passed means: step 1 matched, every Acceptance command and the gate exited 0, and the verdict is `pass`.
+QC passed means: step 1 matched, every Acceptance command and the gate exited 0, and the verdict is `pass` or no important finding's command still shows the failure.
 
 ## 7. Merge
 
