@@ -1,49 +1,51 @@
 ---
 name: intent-conversation
 description: >
-  Turn what the developer says into the records the loop needs: an issue whose
-  body is the spec, its approval, and an ADR for each decision. Use when the
-  developer asks for a change in plain words ("add", "fix", "change", "I
-  want", "we need"); says "go", "build it" or "yes" to a filed issue; settles
-  a decision ("let's go with", "lock that in", "we decided"); or when
-  `SYSTEM-INTENT.md` is missing or still the template.
+  Take a change from the developer's words to a merge or a hold, with its
+  records: issue, approval, ADR, reviewed PR. Use when the developer asks for a
+  change in plain words ("add", "fix", "change", "I want", "we need"); says
+  "go", "build it", "ship it" or "merge <n>"; settles a decision ("let's go
+  with", "lock that in", "that's the rule"); or when `SYSTEM-INTENT.md` is
+  missing or still the template.
 ---
 
 # Intent conversation
 
-Only in a repo with `AGENTS.md`. Without it, say "This repo is not set up — say \"start a new project\"" and stop.
+Only in a repo whose `AGENTS.md` has a `**Base branch:**` line. Without it, say "This repo is not set up — say \"start a new project\"" and stop.
 
-Read `SYSTEM-INTENT.md`, `AGENTS.md` and the open issues before you ask anything.
+You build the change yourself, in this session and this checkout: no other agent, clone or worktree. Load `dispatch` only when the developer asks for parallel or background work.
 
-## 1. A request becomes an issue
+`ship.sh` does every fixed step: issue, approval, branch, commit, gate, a fresh review, push, PR, CI, merge or hold. Never do those by hand, and do not run the gate or a review yourself first.
 
-1. Write the title (their words, one line) and the body to files. The body has the sections that `AGENTS.md` names: Problem and Outcome in their words, Acceptance as commands, Files from what the repo shows, and `Blocked by: #<m>` lines when they apply.
-2. Ask at most one question, and only when the request cannot be built as stated. Otherwise file it: `gh issue create --title "$(cat <title-file>)" --body-file <body-file>`.
-3. A new idea while work runs is filed in the same turn.
+## A request
 
-## 2. The request is the approval
+A request for a change approves it. For a question or thinking aloud, answer. For "don't build yet", file the issue with `ship.sh --file-only --spec -` and stop.
 
-1. A request for a change approves it. A question, thinking aloud or "don't build yet" does not: file the issue and stop.
-2. A change to a held path (the gate or CI files) or to the plugin's own skills needs an explicit "go" first. File it and end on `Needs you: say "go" to build #<n>`.
-3. Write `Approved by <name> at <UTC timestamp>:` (`<name>` from `git config user.name`) and then the developer's words verbatim to a file. Post it first: `gh issue comment <n> --body-file <file>`.
-4. Then run `gh issue edit <n> --add-label ready-for-agent`. When the comment failed, stop and do not label.
-5. Say in one line that #<n> is approved, then load `dispatch`.
-
-## 3. A decision becomes an ADR, in the same turn
-
-1. Write `docs/adr/NNNN-<slug>.md`, where NNNN is the next free number. It holds a title, a `**Issue:** #<n>` (or `none`) · `**Status:** accepted (<name>, <date>)` line, the decision, and why.
-2. Commit it on its own branch, never in the developer's checkout:
+1. In one call, read what the change touches, and `ls docs/adr`. When an ADR rules the request out, say so and ask before you build. Otherwise ask at most one question, and only when the request cannot be built as stated.
+2. Write a failing test, see it fail, then make the change and see it pass. Cover the edge cases the change can break.
+3. Ship it, in one call with `timeout: 600000`:
    ```bash
-   git fetch origin && git worktree add .factory/worktrees/adr-<slug> -b adr-<slug> origin/<base>
-   # write and commit the ADR in that worktree, then:
-   git -C .factory/worktrees/adr-<slug> push -u origin adr-<slug>
-   gh pr create --base <base> --head adr-<slug> --title "$(cat <title-file>)" --body-file <body-file>
+   bash "${CLAUDE_SKILL_DIR}/ship.sh" --check '<command that proves it>' --spec - -- <changed files> <<'SHIP_SPEC'
+   <title: their words, one line>
+
+   **Problem.** <one or two sentences>
+
+   **Outcome.** <what is true afterwards, and what must keep working>
+   --- words
+   <the developer's request, verbatim>
+   SHIP_SPEC
    ```
-3. `dispatch` runs QC and the merge on it (its steps 6 and 7; there are no Acceptance commands). After the merge: `git worktree remove .factory/worktrees/adr-<slug> && git branch -D adr-<slug>`.
-4. Reply in one line with the ADR path and the PR link.
+   For an issue that is already filed: `--issue <n> --spec -`, with only their words as the text.
+4. When it stops, do what its `next:` line says. It is safe to run again. End on its `Needs you:` line when it prints one.
 
-## 4. SYSTEM-INTENT.md
+## A decision
 
-- It is one short paragraph that a human writes: the problem the repo solves, and for whom.
-- When it is missing or holds only the template comment, draft the paragraph from the README and ask once for approval. On approval, commit it the step 3 way.
-- Nothing enforces a tie-back to it.
+Write `docs/adr/NNNN-<slug>.md` in this checkout, in the same turn: the next free number, a title, a `**Issue:** #<n>` (or `none`) · `**Status:** accepted (<name>, <date>)` line, the decision, and why, in under 15 lines. That one file is the whole job: no branch, commit or PR. `ship.sh` takes it along with the next change. Say so in one line, with the path. "Ship it" ships it alone, as in step 3.
+
+## "merge <n>"
+
+Only the developer's own message counts, and it must tell you to merge; "looks fine" is not enough. Pass their words: `bash "${CLAUDE_SKILL_DIR}/ship.sh" --merge <n> --spec -`. Before an irreversible or production action, name it and wait for their go.
+
+## SYSTEM-INTENT.md
+
+One short paragraph that a human owns: the problem the repo solves, and for whom. When it is missing or holds only the template comment, draft it from the README, ask once, and ship it with the next change.

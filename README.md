@@ -4,8 +4,9 @@ The AI SDLC for fast-moving projects, with clear records for AI and humans. Agen
 
 | Part | Does |
 |---|---|
-| `intent-conversation` | A request becomes an issue whose body is the spec, approved in the same turn. A decision becomes an ADR. |
-| `dispatch` | One herdr worker per issue in its own clone; QC; one adversary pass; merge, or hold for the developer. |
+| `intent-conversation` | The session that takes a request builds it, test-first. A decision becomes an ADR. |
+| `ship.sh` (in `intent-conversation`) | One command: issue, approval, gate, one fresh review, PR with proof, CI, then merge, or hold for the developer. |
+| `dispatch` | On request only: parallel or background work, one herdr worker per issue in its own clone. |
 | `new-project` | Scaffolds the contract (`AGENTS.md`) and the gate (`tests/validate.sh`) into a repo. |
 | `tests/validate.sh` | Prints `flagged: yes` when a change touches the files that check other files, then runs the tests. |
 

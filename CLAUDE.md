@@ -1,6 +1,6 @@
 # ai-sdlc
 
-Read `AGENTS.md`: it is the contract for this repo.
+@AGENTS.md
 
 ## Claude Code only: Code Mode for the orchestrator (#184)
 

@@ -2,12 +2,12 @@
 # The gate: one command, one exit code.
 #   tests/validate.sh [<range>]   print the range: and flagged: lines for <range> (default: the dirty tree, else the last commit), then run the tests
 #   tests/validate.sh --witness   the hold's fail-first rows
-# This repo's tests: scaffold the template into a temp repo, commit, clone it, then run its gate and its witness there.
+# This repo's tests: tests/ship_test.sh, then scaffold the template into a temp repo, commit, clone it, and run its gate and its witness there.
 # Exit 0 only when the tests pass; exit 2 when the range cannot be read.
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE  # #45: a hook-exported GIT_DIR makes rev-parse return cwd (tests/), not the root
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
-LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/scaffold\.sh$)'
+LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/scaffold\.sh$|plugin/skills/intent-conversation/ship\.sh$|tests/ship_test\.sh$)'
 # >>> hold: byte-for-byte the same in tests/validate.sh and plugin/templates/new-project/files/tests/validate.sh
 # LANE_HOLD (above the block) lists the files that check other files. `flagged: yes` = a human merges.
 # Renames read as delete+add (--no-renames), so a move out of a held path is the delete it is. Paths are read
@@ -89,4 +89,4 @@ case ${1:-} in
   -*) echo "usage: tests/validate.sh [<range>] | --witness" >&2; exit 2 ;;
 esac
 lane "${1:-}" || exit 2
-run_tests
+bash tests/ship_test.sh && run_tests
