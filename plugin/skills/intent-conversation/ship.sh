@@ -173,10 +173,13 @@ docs_only() {  # every path is a plain file under docs/, or README.md; an empty 
   local raw; raw=$(gd --raw "origin/$base...HEAD") && [ -n "$raw" ] || return 1
   ! grep -qvE $'^:[0-7]+ (100644|000000) [0-9a-f.]+ [0-9a-f.]+ [AMD]\t(docs/.+\\.(md|txt)|README\\.md)$' <<<"$raw"
 }
-ask_reviewer() {  # the reviewer sees a throwaway clone at <head>, in an OS sandbox: no write outside it, no network
-  local c=$work/clone
-  git clone -q --no-checkout "$top" "$c" 2>/dev/null && git -C "$c" fetch -q origin "refs/remotes/origin/$base:refs/heads/base" \
-    && git -C "$c" checkout -q --detach "$head" && git -C "$c" remote remove origin || return 1
+ask_reviewer() {  # the reviewer works in throwaway clones of head and base, in an OS sandbox: no write outside them, no network
+  local c=$work/rev d; mkdir "$c"
+  for d in head base; do
+    git clone -q --no-checkout "$top" "$c/$d" 2>/dev/null && git -C "$c/$d" fetch -q origin "refs/remotes/origin/$base:refs/heads/base" || return 1
+  done
+  git -C "$c/head" checkout -q --detach "$head" && git -C "$c/base" checkout -q base || return 1
+  git -C "$c/head" remote remove origin; git -C "$c/base" remote remove origin
   gh issue view "$n" --json title,body --jq '"# \(.title)\n\n\(.body)"' >"$work/issue" || return 1
   {
     if [ -s "$st/findings" ]; then
@@ -188,13 +191,13 @@ A finding is `important` only when the diff does not do what the issue asks, or 
 BRIEF
     fi
     printf '\nWrite one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.\n\n'
-    printf 'You are in a clone at the head of the change; the branch `base` is the code before it. The diff, the issue and AGENTS.md are below: do not fetch them again. Test the cases you suspect in as few commands as you can, several per command. For base, use `git show base:<path>` or `git worktree add <dir> base`. Untracked dependencies, such as a virtualenv, are only in %s, which you can read.\n' "$top"
+    printf 'The folder `head/` is a clone with the change, and `base/` is the code before it. The diff, the issue and AGENTS.md are below: do not fetch them again. Test the cases you suspect in as few commands as you can, several per command, on head and on base. Untracked dependencies, such as a virtualenv, are only in %s, which you can read.\n' "$top"
     printf '\n<issue>\n'; cat "$work/issue"; printf '\n</issue>\n\n<agents-md>\n'; cat AGENTS.md; printf '\n</agents-md>\n\n<diff>\n'
     gd -W "origin/$base...HEAD" >"$work/diff"; [ "$(wc -c <"$work/diff")" -le 150000 ] || gd "origin/$base...HEAD" >"$work/diff"
-    if [ "$(wc -c <"$work/diff")" -le 150000 ]; then cat "$work/diff"; else echo 'Too large to show: run `git diff base...HEAD -- <path>` for each path.'; git diff --stat "origin/$base...HEAD"; fi
+    if [ "$(wc -c <"$work/diff")" -le 150000 ]; then cat "$work/diff"; else echo 'Too large to show: in head/, run `git diff base...HEAD -- <path>` for each path.'; git diff --stat "origin/$base...HEAD"; fi
     printf '\n</diff>\n'
   } >"$work/prompt"
-  (cd "$c" && env -u CLAUDECODE claude -p --model "$MODEL" --effort medium --tools Bash,Read --setting-sources "" --strict-mcp-config \
+  (cd "$c" && env -u CLAUDECODE claude -p --model "$MODEL" --effort medium --tools Bash --allowedTools Bash --setting-sources "" --strict-mcp-config \
     --no-session-persistence --max-budget-usd 2 --system-prompt 'You are a strict, fair code reviewer who did not write this change. You report only what you can show.' \
     --settings '{"sandbox":{"enabled":true,"failIfUnavailable":true,"autoAllowBashIfSandboxed":true,"allowUnsandboxedCommands":false}}' \
     <"$work/prompt" >"$work/review" 2>/dev/null)
@@ -224,6 +227,7 @@ else
   fi
 fi
 echo "review: $review"
+[ ! -s "$work/review" ] || grep -E '\|[ `*]*nit[ `*]*\|' "$work/review" | cut -c1-220 | head -5   # for the developer: nothing here blocks
 
 # ---------- push, PR, CI ----------
 git push -q -u origin "HEAD:refs/heads/$branch" 2>"$work/out" || { tail -3 "$work/out"; stop "the push failed"; }

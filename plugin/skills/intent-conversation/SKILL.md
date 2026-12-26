@@ -36,7 +36,7 @@ A request for a change approves it. For a question or thinking aloud, answer. Fo
    SHIP_SPEC
    ```
    For an issue that is already filed: `--issue <n> --spec -`, with only their words as the text.
-4. When it stops, do what its `next:` line says. It is safe to run again. End on its `Needs you:` line when it prints one.
+4. When it stops, do what its `next:` line says. It is safe to run again. Tell the developer about a printed nit that could lose data or surprise them. End on its `Needs you:` line when it prints one.
 
 ## A decision
 
