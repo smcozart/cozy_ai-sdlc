@@ -1,6 +1,6 @@
 # The slim loop
 
-**Issue:** #195 · **Status:** accepted (approved by the operator on #195, 2026-11-29: "Procced wtih A") · supersedes ADRs 0001–0008 where they conflict.
+**Issue:** #195 · **Status:** accepted (approved by the operator on #195, 2026-11-29: "Procced wtih A") · supersedes ADRs 0001–0008 where they conflict · amended by ADR 0011.
 
 The tool spent about 18,500 words of skills and process docs to keep bad changes and weakened checks off `main`. Most of those words had no record of real use. The evidence is the issue's Problem section: the 1.10.0 audit, the ab2 A/B, #121, and three independent reviews (Fable 5.2, Sonnet 5.5, the SME). Cost: this repo merged 43 PRs against cozystudio's 46 since 2026-10-15, and 17 of cozystudio's 46 were process PRs.
 
