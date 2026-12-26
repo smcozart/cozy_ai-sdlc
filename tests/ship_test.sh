@@ -35,7 +35,7 @@ FAKE
 # The fake reviewer answers with $GHS/review, one file per call when there are several (review1, review2, ...).
 cat >"$t/bin/claude" <<'FAKE'
 #!/usr/bin/env bash
-cat >"$GHS/prompt"; echo x >>"$GHS/reviews"; c=$(wc -l <"$GHS/reviews" | tr -d ' ')
+cat >"$GHS/prompt"; find . -type f -path '*/objects/*' -links +1 >>"$GHS/shared"; echo x >>"$GHS/reviews"; c=$(wc -l <"$GHS/reviews" | tr -d ' ')
 if [ -f "$GHS/review$c" ]; then cat "$GHS/review$c"; else cat "$GHS/review"; fi
 FAKE
 chmod +x "$t/bin/gh" "$t/bin/claude"
@@ -69,6 +69,7 @@ case_happy() {
   ok 'the approval holds the words verbatim' has icomments 'please add "x" $HOME'
   ok 'the approval comment comes before the label' [ "$(grep -nE '^issue (comment|edit)' "$GHS/log" | head -1 | cut -d' ' -f2)" = comment ]
   ok 'a title never runs as code' [ ! -e pwned ]
+  ok 'the reviewer shares no file with the developer (.git hardlinks)' eval '[ -f "$GHS/shared" ] && [ ! -s "$GHS/shared" ]'
   ok 'the pending ADR ships with the change' git cat-file -e origin/main:docs/adr/0001-d.md
   ok 'the PR body carries the proof' has prbody 'good x'
   ok 'an unnamed file is left out, and named' says 'left out (not named after --): stray'
@@ -107,7 +108,7 @@ case_findings() {
   new findings; spec; echo 'good x' >app
   finding >"$GHS/review1"; go --spec "$GHS/spec" -- app
   ok 'an important finding stops before the push' eval '[ $rc = 1 ] && says "x is wrong" && [ ! -f "$GHS/pr" ]'
-  echo 'good z' >app; go -- app; ok 'after the fix it merges' merged; ok 'the recheck gets the old findings only' has prompt 'Report nothing new.'
+  echo 'good z' >app; go -- app; ok 'after the fix it merges' merged; ok 'the recheck gets the old findings only' eval 'has prompt "Report nothing new." && has prompt "is \`important\` only when"'
 }
 case_disputed() {
   new disputed; spec; echo 'good x' >app; finding >"$GHS/review"; go --spec "$GHS/spec" -- app; go
@@ -122,7 +123,7 @@ case_cap() {
 odd() {  # odd <case> <review>
   new "$1"; spec; echo 'good x' >app; printf '%s\n' "$2" >"$GHS/review"; go --spec "$GHS/spec" -- app
   ok "a review that says '${2:0:16}' never merges" unmerged
-  [ "$1" = mixed ] || ok "a review without a verdict ('${2:0:16}') is a hold" has plabels flagged-risk
+  [ "$1" = mixed ] || [ "$1" = capital ] || ok "a review without a verdict ('${2:0:16}') is a hold" has plabels flagged-risk
 }
 case_docs() {
   new docs; spec; echo b >>docs/a.md; go --spec "$GHS/spec" -- docs/a.md
@@ -154,7 +155,7 @@ case_stale() {
 i=0
 run() { i=$((i + 1)); ("$@") >"$t/out$i" 2>&1 & }
 for c in happy held contract red noci pending gate findings disputed cap docs docsplus words stale; do run "case_$c"; done
-run odd silent ''; run odd prose 'looks good to me'; run odd mixed $'a | important | bug | y\nverdict: pass'
+run odd silent ''; run odd prose 'looks good to me'; run odd mixed $'a | important | bug | y\nverdict: pass'; run odd capital $'a | Important | bug | y\nverdict: pass'
 for f in 'issue comment' 'pr create' 'pr merge'; do run again "$f"; done
 wait
 cat "$t"/out*

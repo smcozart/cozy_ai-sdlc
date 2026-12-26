@@ -176,7 +176,7 @@ docs_only() {  # every path is a plain file under docs/, or README.md; an empty 
 ask_reviewer() {  # the reviewer works in throwaway clones of head and base, in an OS sandbox: no write outside them, no network
   local c=$work/rev d; mkdir "$c"
   for d in head base; do
-    git clone -q --no-checkout "$top" "$c/$d" 2>/dev/null && git -C "$c/$d" fetch -q origin "refs/remotes/origin/$base:refs/heads/base" || return 1
+    git clone -q --no-hardlinks --no-checkout "$top" "$c/$d" 2>/dev/null && git -C "$c/$d" fetch -q origin "refs/remotes/origin/$base:refs/heads/base" || return 1
   done
   git -C "$c/head" checkout -q --detach "$head" && git -C "$c/base" checkout -q base || return 1
   git -C "$c/head" remote remove origin; git -C "$c/base" remote remove origin
@@ -186,10 +186,12 @@ ask_reviewer() {  # the reviewer works in throwaway clones of head and base, in 
       printf 'An earlier review of this change found the defects below, and the author then changed the code. For each one, rerun its command on the current code. Report a finding again only when the defect is still there, in the same format. Report nothing new.\n\n<findings>\n'; cat "$st/findings"; printf '\n</findings>\n'
     else cat <<'BRIEF'
 Review this change. Find bugs (logic, edge cases, regressions), security faults (injection, secrets, personal data in logs) and compliance faults (the diff does not do what the issue says, breaks something the issue says must keep working, or breaks a rule in AGENTS.md). Compare each changed line with what it replaced: which inputs, callers and documented behaviours give another result now? Check that new docs and strings are true.
+BRIEF
+    fi
+    cat <<'BRIEF'
 
 A finding is `important` only when the diff does not do what the issue asks, or when a command you ran shows a regression against the base. Under each important finding, give the command and the output it printed. Everything else is `nit`. No finding is a valid result.
 BRIEF
-    fi
     printf '\nWrite one finding per line: `<file>:<line> | important or nit | bug, security or compliance | what breaks, and how`. The last line is `verdict: pass` (no important finding) or `verdict: fail`.\n\n'
     printf 'The folder `head/` is a clone with the change, and `base/` is the code before it. The diff, the issue and AGENTS.md are below: do not fetch them again. Test the cases you suspect in as few commands as you can, several per command, on head and on base. Untracked dependencies, such as a virtualenv, are only in %s, which you can read.\n' "$top"
     printf '\n<issue>\n'; cat "$work/issue"; printf '\n</issue>\n\n<agents-md>\n'; cat AGENTS.md; printf '\n</agents-md>\n\n<diff>\n'
@@ -213,7 +215,7 @@ else
   echo $((runs + 1)) >"$st/runs"
   ask_reviewer; rc=$?
   verdict=$(grep -E '^[`*]*verdict: (pass|fail)[`*. ]*$' "$work/review" 2>/dev/null | tail -1 | tr -d '`*. ')
-  important=$(grep -cE '\|[ `*]*important[ `*]*\|' "$work/review" 2>/dev/null)
+  important=$(grep -ciE '\|[ `*]*important[ `*]*\|' "$work/review" 2>/dev/null)
   if [ $rc != 0 ] || [ -z "$verdict" ]; then review="no verdict"; hold "the reviewer gave no verdict"
   elif [ "$verdict" = verdict:pass ] && [ "$important" = 0 ]; then
     review="pass"; cp "$work/review" "$st/review"; echo "$key" >"$st/passed"; rm -f "$st/findings"
