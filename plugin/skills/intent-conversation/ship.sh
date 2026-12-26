@@ -16,7 +16,7 @@
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE
 export LC_ALL=C
-MODEL=${SHIP_REVIEW_MODEL:-claude-sonnet-5-6}
+MODEL=${SHIP_REVIEW_MODEL:-claude-haiku-5-5}
 LIMIT=${SHIP_LIMIT:-540}      # seconds: end before the Bash tool's 10-minute cap
 NO_CI=${SHIP_NO_CI:-120}      # seconds without any check before "no CI" is a hold
 POLL=${SHIP_POLL:-10}
