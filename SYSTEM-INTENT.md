@@ -6,17 +6,16 @@ ai-sdlc is the AI SDLC for fast-moving projects: simple and effective, with clea
 
 ## The parts
 
-- `intent-conversation`: one session takes a request to a merge or a hold; a decision becomes an ADR. Its `ship.sh` does the fixed steps.
-- `dispatch`: on request, parallel herdr workers.
+- `intent-conversation`: one session takes a request to a reviewed PR; a decision becomes an ADR. Its `ship.sh` does the fixed steps.
 - `new-project`: scaffolds the template into a repo.
 - `tests/validate.sh`: the hold classifier and the repo's own tests.
-- The developer: merges held PRs and answers the `Needs you:` line.
+- The developer: says "merge <n>" and answers the `Needs you:` line.
 
 ## Non-goals
 
 - A project-management framework for teams of humans only.
 - A board, a config file, or a check that no real defect asked for.
-- Portability across pi and Copilot: withdrawn. The loop runs on Claude Code and herdr.
+- Portability across pi and Copilot: withdrawn. The loop runs on Claude Code.
 
 ## How the system changes
 

@@ -29,6 +29,6 @@ description: >
      JSON
      gh api repos/<owner>/<name>/rules/branches/main --jq '[.[].type]'
      ```
-     No `required_status_checks` in the read-back: say "No required check: every merge waits for you."
+     No `required_status_checks` in the read-back: say "No required check: GitHub does not enforce the gate."
    - Existing repo: `git push -u origin adopt-engineering-workflow`, then `gh pr create --base <base> --head adopt-engineering-workflow --title "Adopt the ai-sdlc loop" --body "Adds the ai-sdlc files (new-project)."`, then `git switch <base>`.
 7. **Hand off** in one line, then load `intent-conversation`: "Set up — tell me what the app is for." or "PR <url> adds the workflow — merge it, then tell me what the app is for."

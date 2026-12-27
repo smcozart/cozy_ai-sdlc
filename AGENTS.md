@@ -2,11 +2,10 @@
 
 This repo builds the `ai-sdlc` plugin. Its parts:
 
-- `intent-conversation` (`plugin/skills/`): the session that takes a request builds it; the request is the approval; a decision becomes an ADR. Its `ship.sh` does every fixed step: issue, approval, gate, one review, PR, CI, merge or hold (ADR 0011).
-- `dispatch` (`plugin/skills/`, herdr only): only for parallel or background work; one worker per issue in its own clone, each with `ship.sh`.
+- `intent-conversation` (`plugin/skills/`): the session that takes a request builds it; the request is the approval; a decision becomes an ADR. Its `ship.sh` does every fixed step: issue, approval, gate, one review, PR and CI; it merges only on the developer's "merge <n>" (ADR 0011).
 - `new-project` (`plugin/skills/`, with `plugin/templates/new-project/scaffold.sh`): scaffolds `plugin/templates/new-project/files/` into a repo.
 - `tests/validate.sh`: the gate.
-- The developer merges held PRs and answers the `Needs you:` line.
+- The developer says "merge <n>" and answers the `Needs you:` line.
 
 `.claude/skills/` links to `plugin/skills/`. To try a working copy: `claude --plugin-dir plugin`.
 
@@ -19,7 +18,7 @@ This repo builds the `ai-sdlc` plugin. Its parts:
 
 ## The hold
 
-`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. A PR is also held when it changes the `**Test command:**` or `**Base branch:**` line, when a review finding is still open, or when the review or CI gave no answer. Never merge a held PR without the developer. Everything else merges on a green gate.
+`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. A PR is also held when it changes the `**Test command:**` or `**Base branch:**` line, when a review finding is still open, or when the review or CI gave no answer. A held PR carries its reasons on its `Needs you:` line. No PR merges, held or not, without the developer's "merge <n>".
 
 The hold code (`# >>> hold` to `# <<< hold`) is the same, byte for byte, in `tests/validate.sh` and `plugin/templates/new-project/files/tests/validate.sh`. Change both in one commit.
 

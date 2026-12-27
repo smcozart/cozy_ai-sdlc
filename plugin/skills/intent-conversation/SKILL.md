@@ -1,8 +1,8 @@
 ---
 name: intent-conversation
 description: >
-  Take a change from the developer's words to a merge or a hold, with its
-  records: issue, approval, ADR, reviewed PR. Use when the developer asks for a
+  Take a change from the developer's words to a reviewed PR, and merge it on
+  their word, with its records: issue, approval, ADR. Use when the developer asks for a
   change in plain words ("add", "fix", "change", "I want", "we need"); says
   "go", "build it", "ship it" or "merge <n>"; settles a decision ("let's go
   with", "lock that in", "that's the rule"); or when `SYSTEM-INTENT.md` is
@@ -13,13 +13,13 @@ description: >
 
 Only in a repo whose `AGENTS.md` has a `**Base branch:**` line. Without it, say "This repo is not set up — say \"start a new project\"" and stop.
 
-You build the change yourself, in this session and this checkout: no other agent, clone or worktree. Load `dispatch` only when the developer asks for parallel or background work.
+You build the change yourself, in this session and this checkout: no other agent, clone or worktree.
 
-`ship.sh` does every fixed step: issue, approval, branch, commit, gate, a fresh review, push, PR, CI, merge or hold. Never do those by hand, and do not run the gate or a review yourself first.
+`ship.sh` does every fixed step: issue, approval, branch, commit, gate, a fresh review, push, PR, CI, and the merge once the developer asks. Never do those by hand, and do not run the gate or a review yourself first.
 
 ## A request
 
-A request for a change approves it. For a question or thinking aloud, answer. For "don't build yet", file the issue with `ship.sh --file-only --spec -` and stop.
+A request for a change approves it. For a question or thinking aloud, answer. For "don't build yet", file the issue with `gh issue create --body-file -` and a quoted heredoc, and stop.
 
 1. In one call, read what the change touches, and `ls docs/adr`. When an ADR rules the request out, say so and ask before you build. Otherwise ask at most one question, and only when the request cannot be built as stated.
 2. Write a failing test, see it fail, then make the change and see it pass. Cover the edge cases the change can break.
@@ -36,7 +36,7 @@ A request for a change approves it. For a question or thinking aloud, answer. Fo
    SHIP_SPEC
    ```
    For an issue that is already filed: `--issue <n> --spec -`, with only their words as the text.
-4. When it stops, do what its `next:` line says. It is safe to run again. A branch carries one request: for a new one, `git switch` to the base branch first. Tell the developer about a printed nit that could lose data or surprise them. End on its `Needs you:` line when it prints one.
+4. When it stops, do what its `next:` line says. It is safe to run again. A branch carries one request: for a new one, `git switch` to the base branch first. Tell the developer about a printed nit that could lose data or surprise them. End on its `Needs you:` line, word for word.
 
 ## A decision
 

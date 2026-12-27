@@ -1,6 +1,6 @@
 # {{NAME}}
 
-This repo runs the `ai-sdlc` loop: a request becomes an approved issue, a tested change and a reviewed PR. The developer merges what is held. Decisions are in `docs/adr/`.
+This repo runs the `ai-sdlc` loop: a request becomes an approved issue, a tested change and a reviewed PR. It merges when the developer says "merge <n>". Decisions are in `docs/adr/`.
 
 **Base branch:** `{{BASE}}`
 
@@ -14,7 +14,7 @@ This repo runs the `ai-sdlc` loop: a request becomes an approved issue, a tested
 
 ## The hold
 
-`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. A PR is also held when it changes the `**Test command:**` or `**Base branch:**` line, when a review finding is still open, or when the review or CI gave no answer. Never merge a held PR without the developer. Everything else merges on a green gate.
+`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. A PR is also held when it changes the `**Test command:**` or `**Base branch:**` line, when a review finding is still open, or when the review or CI gave no answer. A held PR carries its reasons on its `Needs you:` line. No PR merges, held or not, without the developer's "merge <n>".
 
 ## Issues
 
