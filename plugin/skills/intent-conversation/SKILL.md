@@ -36,7 +36,7 @@ A request for a change approves it. For a question or thinking aloud, answer. Fo
    SHIP_SPEC
    ```
    For an issue that is already filed: `--issue <n> --spec -`, with only their words as the text.
-4. When it stops, do what its `next:` line says. It is safe to run again. Tell the developer about a printed nit that could lose data or surprise them. End on its `Needs you:` line when it prints one.
+4. When it stops, do what its `next:` line says. It is safe to run again. A branch carries one request: for a new one, `git switch` to the base branch first. Tell the developer about a printed nit that could lose data or surprise them. End on its `Needs you:` line when it prints one.
 
 ## A decision
 
@@ -44,7 +44,7 @@ Write `docs/adr/NNNN-<slug>.md` in this checkout, in the same turn: the next fre
 
 ## "merge <n>"
 
-Only the developer's own message counts, and it must say "merge <n>"; the script refuses anything else. Pass their words: `bash "${CLAUDE_SKILL_DIR}/ship.sh" --merge <n> --spec -`. Before an irreversible or production action, name it and wait for their go.
+Only the developer's own message counts, and the whole message must be the instruction ("merge <n>", "yes, merge PR #<n>"); the script refuses anything else, so ask for exactly that. Pass their words: `bash "${CLAUDE_SKILL_DIR}/ship.sh" --merge <n> --spec -`. Before an irreversible or production action, name it and wait for their go.
 
 ## SYSTEM-INTENT.md
 
