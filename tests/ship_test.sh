@@ -80,8 +80,9 @@ case_held() {
   new held; spec; echo '# x' >>tests/validate.sh; go --spec "$GHS/spec" -- tests/validate.sh
   ok 'a held path is not merged' unmerged; ok 'it gets the hold label' has plabels flagged-risk; ok 'it asks the developer' says 'Needs you: PR #5'
   go --merge 5 --spec /dev/null; ok '--merge without words does nothing' unmerged
-  echo 'merge 5' >"$GHS/yes"; echo red >"$GHS/ci"; go --merge 5 --spec "$GHS/yes"; ok '--merge on red CI does nothing' unmerged
-  echo green >"$GHS/ci"; go --merge 5 --spec "$GHS/yes"; ok '--merge with words on green merges' merged; ok 'the checkoff is on record' has pcomments 'merge 5'
+  for w in 'looks fine' 'merge 55' 'should I merge 5?' "don't merge 5 yet"; do echo "$w" >"$GHS/no"; go --merge 5 --spec "$GHS/no"; ok "--merge on '$w' does nothing" unmerged; done
+  echo 'OK, merge #5' >"$GHS/yes"; echo red >"$GHS/ci"; go --merge 5 --spec "$GHS/yes"; ok '--merge on red CI does nothing' unmerged
+  echo green >"$GHS/ci"; go --merge 5 --spec "$GHS/yes"; ok '--merge with words on green merges' merged; ok 'the checkoff is on record' has pcomments 'merge #5'
 }
 case_contract() {
   new contract; spec; sed 's/sh t.sh/true/' AGENTS.md >a && mv a AGENTS.md; go --spec "$GHS/spec" -- AGENTS.md
@@ -118,7 +119,7 @@ case_cap() {
   new cap; spec; finding >"$GHS/review"; echo 'good 1' >app; go --spec "$GHS/spec" -- app
   echo 'good 2' >app; go -- app; echo 'good 3' >app; go -- app
   echo 'good 4' >app; go -- app
-  ok 'three failed reviews are a hold, and there is no fourth' eval 'unmerged && has plabels flagged-risk && count reviews 3'
+  ok 'three failed reviews are a hold, and there is no fourth' eval 'unmerged && says "x is wrong" && has plabels flagged-risk && count reviews 3'
 }
 odd() {  # odd <case> <review>
   new "$1"; spec; echo 'good x' >app; printf '%s\n' "$2" >"$GHS/review"; go --spec "$GHS/spec" -- app

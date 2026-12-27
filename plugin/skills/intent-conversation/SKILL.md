@@ -44,7 +44,7 @@ Write `docs/adr/NNNN-<slug>.md` in this checkout, in the same turn: the next fre
 
 ## "merge <n>"
 
-Only the developer's own message counts, and it must tell you to merge; "looks fine" is not enough. Pass their words: `bash "${CLAUDE_SKILL_DIR}/ship.sh" --merge <n> --spec -`. Before an irreversible or production action, name it and wait for their go.
+Only the developer's own message counts, and it must say "merge <n>"; the script refuses anything else. Pass their words: `bash "${CLAUDE_SKILL_DIR}/ship.sh" --merge <n> --spec -`. Before an irreversible or production action, name it and wait for their go.
 
 ## SYSTEM-INTENT.md
 

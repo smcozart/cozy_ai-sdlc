@@ -76,6 +76,9 @@ do_merge() {  # do_merge <pr> <head> <branch>: merge exactly <head>, prove it, t
 # ---------- a held PR, on the developer's words ----------
 if [ -n "$merge" ]; then
   [ -s "$work/text" ] || stop "--merge needs the developer's words (--spec -)"
+  # the words must tell us to merge this PR; a question or a "not" is no checkoff
+  grep -qiE "(^|[^a-z])merge +(pr +)?#?$merge([^0-9]|\$)" "$work/text" && ! grep -qiE "\?|n't|n’t|(^|[^a-z])not([^a-z]|\$)" "$work/text" \
+    || stop "those words do not say \"merge $merge\"" "ask the developer to say: merge $merge"
   gh pr view "$merge" --json state,headRefName,headRefOid,baseRefName --jq '[.state, .headRefName, .headRefOid, .baseRefName] | join(" ")' >"$work/pr" || stop "cannot read PR #$merge"
   read -r state branch head into <"$work/pr"
   [ "$state" = OPEN ] || stop "PR #$merge is $state"
@@ -173,7 +176,7 @@ docs_only() {  # every path is a plain file under docs/, or README.md; an empty 
   local raw; raw=$(gd --raw "origin/$base...HEAD") && [ -n "$raw" ] || return 1
   ! grep -qvE $'^:[0-7]+ (100644|000000) [0-9a-f.]+ [0-9a-f.]+ [AMD]\t(docs/.+\\.(md|txt)|README\\.md)$' <<<"$raw"
 }
-ask_reviewer() {  # the reviewer works in throwaway clones of head and base, in an OS sandbox: no write outside them, no network
+ask_reviewer() {  # throwaway clones of head and base, in an OS sandbox: it writes only there and in temp folders, with no network
   local c=$work/rev d; mkdir "$c"
   for d in head base; do
     git clone -q --no-hardlinks --no-checkout "$top" "$c/$d" 2>/dev/null && git -C "$c/$d" fetch -q origin "refs/remotes/origin/$base:refs/heads/base" || return 1
@@ -210,7 +213,7 @@ if docs_only; then review="skipped, docs only"
 elif [ "$(cat "$st/passed" 2>/dev/null)" = "$key" ]; then cp "$st/review" "$work/review"; review="pass"
 elif [ -s "$st/findings" ] && [ "$(cat "$st/failed" 2>/dev/null)" = "$key" ]; then   # nothing changed: the author disputes it
   cp "$st/findings" "$work/review"; review="fail"; hold "review findings are open and the code did not change"
-elif [ "$runs" -ge $MAX_REVIEWS ]; then review="none on this head"; hold "$MAX_REVIEWS reviews used up"
+elif [ "$runs" -ge $MAX_REVIEWS ]; then review="none on this head"; cat "$st/findings" 2>/dev/null; hold "$MAX_REVIEWS reviews used up"
 else
   echo $((runs + 1)) >"$st/runs"
   ask_reviewer; rc=$?
@@ -229,7 +232,8 @@ else
   fi
 fi
 echo "review: $review"
-[ ! -s "$work/review" ] || grep -E '\|[ `*]*nit[ `*]*\|' "$work/review" | cut -c1-220 | head -5   # for the developer: nothing here blocks
+# for the developer: every open finding when the PR is held on it, else the first nits, which block nothing
+if [ "$review" = fail ]; then grep -iE '\|[ `*]*important[ `*]*\|' "$work/review" | cut -c1-600; elif [ -s "$work/review" ]; then grep -E '\|[ `*]*nit[ `*]*\|' "$work/review" | cut -c1-220 | head -5; fi
 
 # ---------- push, PR, CI ----------
 git push -q -u origin "HEAD:refs/heads/$branch" 2>"$work/out" || { tail -3 "$work/out"; stop "the push failed"; }
