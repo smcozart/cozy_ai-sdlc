@@ -2,12 +2,12 @@
 # The gate: one command, one exit code.
 #   tests/validate.sh [<range>]   print the range: and flagged: lines for <range> (default: the dirty tree, else the last commit), then run the tests
 #   tests/validate.sh --witness   the hold's fail-first rows
-# This repo's tests: scaffold the template into a temp repo, commit, clone it, then run its gate and its witness there.
+# This repo's tests: tests/ship_test.sh, then scaffold the template into a temp repo, commit, clone it, and run its gate and its witness there.
 # Exit 0 only when the tests pass; exit 2 when the range cannot be read.
 set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE  # #45: a hook-exported GIT_DIR makes rev-parse return cwd (tests/), not the root
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
-LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/scaffold\.sh$)'
+LANE_HOLD='^(tests/validate\.sh$|\.github/workflows/|\.githooks/|plugin/templates/new-project/files/tests/validate\.sh$|plugin/templates/new-project/files/\.github/workflows/|plugin/templates/new-project/scaffold\.sh$|plugin/skills/intent-conversation/ship\.sh$|tests/ship_test\.sh$)'
 # >>> hold: byte-for-byte the same in tests/validate.sh and plugin/templates/new-project/files/tests/validate.sh
 # LANE_HOLD (above the block) lists the files that check other files. `flagged: yes` = a human merges.
 # Renames read as delete+add (--no-renames), so a move out of a held path is the delete it is. Paths are read
@@ -18,7 +18,7 @@ lane_of() {  # lane_of <root> <range> -> sets held; rc 2 (lane_why says why) whe
   held=""; lane_why=""
   [[ $range != -* ]] || { lane_why="usage: tests/validate.sh [<range>] — a range never starts with - (git diff would read it as an option)"; return 2; }
   # -z output, one path per line: NUL ends the path, a newline inside a path becomes a tab
-  st=$(git -C "$r" diff -z --no-renames --name-only "$range" 2>/dev/null | tr '\n\0' '\t\n') || { lane_why="git diff $range failed — fix the range (bad ref, or a shallow clone: git fetch --unshallow)"; return 2; }
+  st=$(git -C "$r" diff -z --no-renames --ignore-submodules=none --name-only "$range" 2>/dev/null | tr '\n\0' '\t\n') || { lane_why="git diff $range failed — fix the range (bad ref, or a shallow clone: git fetch --unshallow)"; return 2; }
   # the dirty tree includes untracked files; `git diff HEAD` does not list them, so a new file would otherwise vanish from the hold
   [ "$range" != HEAD ] || untracked=$(git -C "$r" ls-files -z --others --exclude-standard | tr '\n\0' '\t\n')
   [ -n "$st$untracked" ] || { lane_why="empty range — fix the range"; return 2; }
@@ -28,7 +28,7 @@ lane() {  # lane [<range>] -> prints the range: and flagged: lines; rc 2 when th
   local range=${1:-} rc
   if [ -z "$range" ]; then   # default: the dirty tree (untracked files too), else the last commit
     range=HEAD~1..HEAD
-    { git diff --quiet HEAD 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ]; } || range=HEAD
+    { git diff --quiet --ignore-submodules=none HEAD 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ]; } || range=HEAD
     [ "$range" = HEAD ] || git rev-parse -q --verify HEAD~1 >/dev/null || { echo "range: none — first commit"; return 0; }
   fi
   lane_of . "$range"; rc=$?; lane_why=${lane_why//[[:cntrl:]]/?}; held=${held//[[:cntrl:]]/?}   # no control char reaches the terminal
@@ -62,6 +62,11 @@ witness() {  # the hold's fail-first rows, in a scratch repo; rc 0 only when eve
   h=$(printf 'x\n' | gw hash-object -w --stdin)
   printf '100644 %s\t%s\n' "$h" '.github/workflows/a"b.yml' "$h" "$(printf 'a\377b.md')" | gw update-index --add --index-info && gw commit -qm odd || return 2
   row yes 'an odd path (#78)' HEAD~1..HEAD
+  # a submodule at a held path, which the change's own .gitmodules tells git to leave out of every diff
+  printf '[submodule "s"]\n\tpath = .github/workflows/s\n\turl = ./s\n\tignore = all\n' >"$g/.gitmodules"; gw add .gitmodules
+  gw update-index --add --cacheinfo "160000,$(gw rev-parse HEAD~1),.github/workflows/s" && gw commit -qm sub || return 2
+  gw update-index --cacheinfo "160000,$(gw rev-parse HEAD~1),.github/workflows/s" && gw commit -qm bump || return 2
+  row yes 'a submodule bump that .gitmodules hides' HEAD~1..HEAD
   echo "$n witnesses, $bad unexpected"
   [ "$bad" = 0 ]
 }
@@ -89,4 +94,4 @@ case ${1:-} in
   -*) echo "usage: tests/validate.sh [<range>] | --witness" >&2; exit 2 ;;
 esac
 lane "${1:-}" || exit 2
-run_tests
+bash tests/ship_test.sh && run_tests

@@ -1,6 +1,6 @@
 # {{NAME}}
 
-This repo runs the `ai-sdlc` loop. `intent-conversation` turns a request into an approved issue. `dispatch` builds it, checks it and merges it. The developer merges what is held.
+This repo runs the `ai-sdlc` loop: a request becomes an approved issue, a tested change and a reviewed PR. It merges when the developer says "merge <n>". Decisions are in `docs/adr/`.
 
 **Base branch:** `{{BASE}}`
 
@@ -14,14 +14,14 @@ This repo runs the `ai-sdlc` loop. `intent-conversation` turns a request into an
 
 ## The hold
 
-`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. Never merge a held PR without the developer. Everything else merges on a green gate.
+`flagged: yes` means the range touches a file that checks other files: `LANE_HOLD` in `tests/validate.sh`. A PR is also held when it changes the `**Test command:**` or `**Base branch:**` line, when a review finding is still open, or when the review or CI gave no answer. A held PR carries its reasons on its `Needs you:` line. No PR merges, held or not, without the developer's "merge <n>".
 
 ## Issues
 
 - The issue body is the spec. Its sections: **Problem**, **Outcome**, **Acceptance** (the commands that prove it), **Files** (the likely paths), and one `Blocked by: #<n>` line for each blocker.
-- Labels: `ready-for-agent` (approved; `dispatch` builds it) and `flagged-risk` (a held PR). Triage labels: `needs-triage`, `needs-info`, `ready-for-human`, `wontfix`. When a label is missing, run `gh label create <name>` and try again.
+- Labels: `ready-for-agent` (approved) and `flagged-risk` (a held PR). Triage labels: `needs-triage`, `needs-info`, `ready-for-human`, `wontfix`.
 
 ## Every session
 
-- Write the developer's words to a file and pass the file (`--body-file <file>`). Never put them on a command line.
+- Pass the developer's words in a file or a quoted heredoc. Never put them on a command line.
 - Every turn that stops ends on one last line: `Needs you: <the one thing, and the words that unblock it>`, or `Needs you: nothing — <what runs, and when you report>`.

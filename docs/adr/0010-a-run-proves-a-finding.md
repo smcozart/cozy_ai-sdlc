@@ -1,6 +1,6 @@
 # A run proves a finding; a fix is checked by rerunning it
 
-**Issue:** #198 · **Status:** accepted (approved by the developer, 2026-12-08: "Go with option 2 and make sure the run passes") · amends ADR 0008's adversary pass and ADR 0009's `dispatch` QC steps 4-5.
+**Issue:** #198 · **Status:** accepted (approved by the developer, 2026-12-08: "Go with option 2 and make sure the run passes") · amends ADR 0008's adversary pass and ADR 0009's `dispatch` QC steps 4-5 · amended by ADR 0011.
 
 **Context.** In ab4 (cozyframework `evals/testbed/runs/ab4`), `main` against PR 197:
 

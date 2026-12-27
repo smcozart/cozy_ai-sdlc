@@ -1,6 +1,6 @@
 # Auto-merge on green; only the files that check other files hold
 
-**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts; the body below is history.
+**Status 2026-11-29:** superseded by ADR 0009 (#195) where it conflicts, and its auto-merge by ADR 0011; the body below is history.
 
 **Issue:** #39 · **Status:** accepted (approved by the operator on #39,
 2026-10-02; hold list amended by the operator on #128, 2026-10-18,
