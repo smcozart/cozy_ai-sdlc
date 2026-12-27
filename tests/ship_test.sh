@@ -41,14 +41,14 @@ FAKE
 chmod +x "$t/bin/gh" "$t/bin/claude"
 export PATH=$t/bin:$PATH SHIP_POLL=0 SHIP_NO_CI=0 SHIP_LIMIT=60
 
-new() {  # new <case>: a repo with a gate on origin, green CI and a passing reviewer
-  GHS=$t/$1; export GHS; mkdir -p "$GHS"; echo green >"$GHS/ci"; echo 'verdict: pass' >"$GHS/review"
-  git init -q --bare -b main "$GHS/origin.git"; git init -q -b main "$GHS/w"; cd "$GHS/w" || exit 1
-  git config core.autocrlf false; git remote add origin "$GHS/origin.git"; mkdir tests docs docs/adr
-  printf '**Base branch:** `main`\n\n**Test command:** `sh t.sh`\n' >AGENTS.md; echo 'grep -q good app' >t.sh; echo good >app
-  sed "s/^LANE_HOLD=.*/LANE_HOLD='^tests\/validate\\\\.sh\$'/" "$root/plugin/templates/new-project/files/tests/validate.sh" >tests/validate.sh
-  echo a >docs/a.md; git add -A; git commit -qm base; git push -q -u origin main
-}
+# one prepared repo, copied for each case: a gate on origin, green CI and a passing reviewer
+mkdir "$t/seed"; echo green >"$t/seed/ci"; echo 'verdict: pass' >"$t/seed/review"
+git init -q --bare -b main "$t/seed/origin.git"; git init -q -b main "$t/seed/w"; cd "$t/seed/w" || exit 1
+git config core.autocrlf false; git remote add origin ../origin.git; mkdir tests docs docs/adr
+printf '**Base branch:** `main`\n\n**Test command:** `sh t.sh`\n' >AGENTS.md; echo 'grep -q good app' >t.sh; echo good >app
+sed "s/^LANE_HOLD=.*/LANE_HOLD='^tests\/validate\\\\.sh\$'/" "$root/plugin/templates/new-project/files/tests/validate.sh" >tests/validate.sh
+echo a >docs/a.md; git add -A; git commit -qm base; git push -q -u origin main || exit 1
+new() { GHS=$t/$1; export GHS; cp -R "$t/seed" "$GHS"; cd "$GHS/w" || exit 1; }
 go() { out=$(bash "$ship" "$@" 2>&1); rc=$?; }
 spec() { printf 'Add x; $(touch pwned) `y`\n\n**Problem.** none\n\n--- words\nplease add "x" $HOME\n' >"$GHS/spec"; }
 finding() { printf 'app:1 | important | bug | x is wrong\nverdict: fail\n'; }
@@ -146,18 +146,20 @@ again() {  # again <gh command that fails once>
   ok "after '$1' fails, the same command finishes with one issue and one approval" eval '[ $first = 1 ] && merged && count issues 1 && [ "$(grep -c "Approved by" "$GHS/icomments")" = 1 ]'
 }
 case_stale() {
-  new stale; spec; git clone -q "$GHS/origin.git" "$GHS/o" && (cd "$GHS/o" && echo other >other && git add -A && git commit -qm other && git push -q)
+  new stale; spec; git clone -q ../origin.git "$GHS/o" && (cd "$GHS/o" && echo other >other && git add -A && git commit -qm other && git push -q)
   echo 'good x' >app; go --spec "$GHS/spec" -- app
   ok 'a stale base is merged in first' eval 'merged && git cat-file -e origin/main:other'
 }
 
 # every case has its own repo, so they run side by side; a case that prints no result counts as a failure
 i=0
-run() { i=$((i + 1)); ("$@") >"$t/out$i" 2>&1 & }
+run() { i=$((i + 1)); (exec >"$t/out$i" 2>&1; "$@"; echo "$SECONDS s" >"$t/done$i") & names[i]="$*"; }
 for c in happy held contract red noci pending gate findings disputed cap docs docsplus words stale; do run "case_$c"; done
 run odd silent ''; run odd prose 'looks good to me'; run odd mixed $'a | important | bug | y\nverdict: pass'; run odd capital $'a | Important | bug | y\nverdict: pass'
 for f in 'issue comment' 'pr create' 'pr merge'; do run again "$f"; done
-wait
+while [ "$(ls "$t"/done* 2>/dev/null | wc -l)" -lt $i ] && [ $SECONDS -lt "${SHIP_TEST_LIMIT:-300}" ]; do sleep 1; done
 cat "$t"/out*
-bad=$(grep -c '^ship FAIL' <(cat "$t"/out*)); for o in "$t"/out*; do grep -q '^ship ' "$o" || bad=$((bad + 1)); done
-echo "$(cat "$t"/out* | grep -c '^ship ') ship checks, $bad unexpected"; [ "$bad" = 0 ]
+for k in $(seq 1 $i); do [ -f "$t/done$k" ] || { echo "ship FAIL: '${names[k]}' did not finish in $SECONDS s"; late=1; }; done
+[ -z "${late:-}" ] || { kill $(jobs -p); sleep 1; } 2>/dev/null
+bad=$(cat "$t"/out* | grep -c '^ship FAIL'); for o in "$t"/out*; do grep -q '^ship ' "$o" || bad=$((bad + 1)); done
+echo "$(cat "$t"/out* | grep -c '^ship ') ship checks, $bad unexpected, $SECONDS s"; [ "$bad" = 0 ] && [ -z "${late:-}" ]
